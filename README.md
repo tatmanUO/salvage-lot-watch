@@ -128,9 +128,16 @@ this local setup.
 This WSL session needed `sudo -n -u andy docker ...` to refresh stale supplementary
 group membership. A fresh Ubuntu login should accept the plain commands above.
 
-The worker mounts `../Reference Files/copart.py` read-only. Keep that private
-file available at this location, or adjust the Compose mount. Credentials, raw
-exports, `.env`, browser artifacts and virtual environments are excluded from Git.
+The worker uses the standard Copart sales-data endpoint. No exporter file is
+required. Enter your authorized feed key in Admin → Settings. The app stores the
+key encrypted and excludes it from refresh history and logs.
+
+A deployment with a custom legacy exporter can mount its private file and set
+`COPART_EXPORTER_PATH` explicitly. To migrate only the key, copy the file into a
+private temporary path in the worker and run
+`python manage.py import-feed-config /path/in/container/copart.py` there. The
+import preserves an existing encrypted key. Keep raw exports and credentials out
+of Git.
 
 ## Inventory and refresh
 
@@ -139,15 +146,9 @@ The initial live snapshot was downloaded **2026-11-11T19:03:18.270343+00:00**:
 CSV lot IDs. Later schema updates reused this local snapshot without downloading
 again. No fixture IDs are mixed into the live inventory.
 
-The original exporter requires `pandas` and `requests`. Its confirmed variables
-include `SALES_DATA_URL`, `CSV_PATH`, `COL_LOT`, `COL_BIN`, `COL_STATE`, `COL_YEAR`,
-`COL_MAKE`, `COL_MODEL`, `COL_CITY`, `COL_UPDATED`; its output is
-`copart/salesdata.csv`. The worker reads the authorized URL configuration by AST,
-without importing its polling loop or printing the URL/key. Import the existing
-key once, encrypted at rest:
+Once the key is saved, queue a manual refresh:
 
 ```sh
-docker compose exec -T worker python manage.py import-feed-config
 bash scripts/refresh_inventory.sh
 ```
 

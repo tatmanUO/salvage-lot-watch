@@ -1,4 +1,4 @@
-"""Independent worker; the original exporter is configuration, never modified."""
+"""Independent worker with an optional legacy endpoint override."""
 import argparse
 import ast
 from datetime import datetime, timezone
@@ -13,6 +13,8 @@ from importer import publish_snapshot
 from refresh_service import get_key, queue_refresh, tick, settings
 
 
+DEFAULT_FEED_URL = "https://inventory.copart.io/FTPLSTDM/salesdata.cgi"
+
 def original_url(path=None):
     tree=ast.parse(Path(path or os.getenv('COPART_EXPORTER_PATH','/run/copart.py')).read_text())
     for entry in tree.body:
@@ -20,11 +22,17 @@ def original_url(path=None):
             return ast.literal_eval(entry.value)
     raise ValueError('Original exporter SALES_DATA_URL is missing')
 
+
+def feed_url():
+    exporter_path = os.getenv("COPART_EXPORTER_PATH")
+    return original_url(exporter_path) if exporter_path else DEFAULT_FEED_URL
+
+
 class FeedDownloadError(RuntimeError):pass
 class FeedImportError(RuntimeError):pass
 
 def refresh(client, lots):
-    db=account_database(client); original=urllib.parse.urlsplit(original_url())
+    db=account_database(client); original=urllib.parse.urlsplit(feed_url())
     key=get_key(db)
     if not key: raise ValueError('Feed key is not configured')
     query=dict(urllib.parse.parse_qsl(original.query)); query['authKey']=key
