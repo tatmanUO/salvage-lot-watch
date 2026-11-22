@@ -154,7 +154,9 @@ bash scripts/refresh_inventory.sh
 
 The refresh script **queues** a run; it does not block until download completes.
 Check Admin → Overview for completion/failure. Manual and scheduled work share a
-MongoDB queue, lease and feed-rate guard. Scheduling starts disabled. Admin →
+MongoDB queue and worker lease. After a failure, **Refresh now** can start a
+retry immediately, consuming any retry already scheduled for that run. Automatic
+refreshes and manual requests after a successful run retain the minimum interval. Scheduling starts disabled. Admin →
 Settings includes **Refresh now** to queue a one-off run without saving or
 changing schedule fields. Settings supports a fixed interval or a fresh randomized interval within bounds
 after each completed run. The minimum allowed interval is 15 minutes (or the

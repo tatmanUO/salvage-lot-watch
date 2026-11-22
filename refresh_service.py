@@ -61,11 +61,24 @@ def queue_refresh(db):
     with mutex(db,'refresh-queue') as token:
         if not token: raise ValueError('Refresh controls are busy; retry shortly')
         current=control(db)
-        if current.get('retry_at'): raise ValueError('An automatic retry is already scheduled; check refresh history for its time')
-        if current.get('pending') or current.get('running_until',now()-timedelta(seconds=1))>now(): raise ValueError('A refresh is already queued or running')
-        if current.get('last_started') and current['last_started']+timedelta(minutes=MIN_INTERVAL)>now(): raise ValueError(f'Wait at least {MIN_INTERVAL} minutes between feed attempts')
-        job=secrets.token_hex(16)
-        db.refresh_control.update_one({'_id':'inventory'},{'$set':{'pending':True,'job_id':job,'requested_at':now()}},upsert=True)
+        instant = now()
+        if current.get('pending') or current.get('running_until', instant) > instant:
+            raise ValueError('A refresh is already queued or running')
+        last_started = current.get('last_started')
+        retry_now = bool(last_started and db.refresh_runs.find_one({
+            'job_id': current.get('job_id'),
+            'attempt': current.get('attempt'),
+            'started_at': last_started,
+            'status': 'failed',
+        }, {'_id': 1}))
+        if current.get('retry_at') and not retry_now:
+            raise ValueError('An automatic retry is already scheduled; check refresh history for its time')
+        if last_started and last_started + timedelta(minutes=MIN_INTERVAL) > instant and not retry_now:
+            raise ValueError(f'Wait at least {MIN_INTERVAL} minutes between feed attempts')
+        job = current.get('retry_job_id') or secrets.token_hex(16)
+        db.refresh_control.update_one({'_id':'inventory'},{'$set':{
+            'pending': True, 'retry_now': retry_now, 'job_id': job, 'requested_at': instant,
+        }},upsert=True)
         return job
 
 def _recover_interrupted(db, current, instant):
@@ -98,11 +111,12 @@ def tick(db, runner, clock=now, rng=None):
         current=control(db)
         if current.get('running_until',instant-timedelta(seconds=1))>instant:return False
         current=_recover_interrupted(db,current,instant)
-        retry_due=bool(current.get('retry_at') and current['retry_at']<=instant and key_configured(db))
+        retry_now = current.get('pending') and current.get('retry_now')
+        retry_due=bool(current.get('retry_at') and (retry_now or current['retry_at']<=instant) and key_configured(db))
         due=(config['enabled'] and key_configured(db) and not current.get('retry_at')
              and (current.get('next_run') is None or current['next_run']<=instant))
         if not current.get('pending') and not retry_due and not due:return False
-        if current.get('last_started') and current['last_started']+timedelta(minutes=MIN_INTERVAL)>instant:return False
+        if current.get('last_started') and current['last_started']+timedelta(minutes=MIN_INTERVAL)>instant and not retry_now:return False
         trigger='retry' if retry_due else 'manual' if current.get('pending') else 'scheduled'
         attempt=2 if retry_due else 1
         job=(current.get('retry_job_id') if retry_due else current.get('job_id') if current.get('pending') else None) or secrets.token_hex(16)
@@ -112,7 +126,7 @@ def tick(db, runner, clock=now, rng=None):
             'completed_at':None,'success':None,'error_code':None,'retry_at':None})
         if retry_due:db.refresh_runs.update_one({'job_id':job,'attempt':1},{'$set':{'retry_run_id':run_id}})
         db.refresh_control.update_one({'_id':'inventory'},{'$set':{
-            'pending':False,'running_token':token,'running_run_id':run_id,
+            'pending':False,'retry_now':False,'running_token':token,'running_run_id':run_id,
             'running_until':instant+timedelta(minutes=15),'last_started':instant,
             'job_id':job,'attempt':attempt,'retry_at':None,'retry_job_id':None}},upsert=True)
     import threading
