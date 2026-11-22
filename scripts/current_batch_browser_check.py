@@ -1,0 +1,38 @@
+"""Isolated integration of private notes, fees, admin metrics and auction controls."""
+import base64
+from playwright.sync_api import sync_playwright,expect
+BASE='http://slw-batch-preview:8000';PASSWORD='Fixture-only-password-46!'
+PIXEL=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')
+with sync_playwright() as p:
+ browser=p.chromium.launch();errors=[]
+ def context():
+  c=browser.new_context(viewport={'width':1440,'height':1100});c.add_init_script("sessionStorage.setItem('slw.ipAttempted','yes')");c.route('https://cs.copart.com/**',lambda r:r.fulfill(content_type='image/png',body=PIXEL));page=c.new_page();page.on('pageerror',lambda error:errors.append(str(error)));return c,page
+ def login(page,email):
+  page.goto(BASE+'/saved-searches');page.evaluate("async v=>await Site.api('/api/auth/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:v.email,password:v.password})})",{'email':email,'password':PASSWORD})
+ c,page=context();page.goto(BASE+'/lots/70000001');expect(page.locator('#vehicle-notes-panel')).not_to_be_visible()
+ login(page,'batch-buyer@example.test');page.goto(BASE+'/lots/70000001');expect(page.locator('#vehicle-notes-panel')).to_be_visible();expect(page.locator('#vehicle-note-text')).to_have_value('Check airbags and rear quarter panel.')
+ page.locator('#vehicle-note-text').fill('Inspect airbags. Private buyer note.');page.locator('#save-vehicle-note').click();expect(page.locator('#vehicle-note-status')).to_have_text('Notes saved to your account.')
+ page.goto(BASE+'/?lot_number=70000001');expect(page.locator('.vehicle-note-button')).to_have_count(1);page.locator('.vehicle-note-button').click();expect(page.locator('#vehicle-notes-dialog textarea')).to_have_value('Inspect airbags. Private buyer note.');page.get_by_role('button',name='Close vehicle notes').click()
+ expect(page.locator('[data-fee-label="Reported bid"] .fee-toggle, [data-fee-label="estimated retail value"] .fee-toggle')).to_have_count(0);expect(page.locator('.price-before .fee-toggle')).to_have_count(0);expect(page.locator('.price-current .fee-toggle')).to_have_count(1);page.locator('.price-current .fee-toggle').click()
+ expect(page.locator('#price-fee-dialog input, #price-fee-dialog select, #price-fee-dialog form')).to_have_count(0);expect(page.locator('#price-fee-breakdown')).to_contain_text('$4,055.00');page.get_by_role('button',name='Close fee breakdown').click()
+ page.goto(BASE+'/settings');page.locator('#fee-preferences-form [name=payment]').select_option('secure');page.locator('#fee-preferences-form button').click();expect(page.locator('#fee-preferences-status')).to_have_text('Fee calculator defaults saved.')
+ page.goto(BASE+'/?lot_number=70000001');page.locator('.price-current .fee-toggle').click();expect(page.locator('#price-fee-breakdown')).to_contain_text('$3,880.00');page.get_by_role('button',name='Close fee breakdown').click()
+ page.goto(BASE+'/daily-auctions');expect(page.locator('.daily-delivery')).not_to_have_attribute('open','');expect(page.locator('.daily-day-link')).to_have_count(1);expect(page.locator('#daily-unread-count')).to_have_text('1');expect(page.locator('#daily-recent-changes')).to_contain_text('$4,000');expect(page.locator('.daily-auction-card .vehicle-note-button')).to_have_count(1)
+ page.locator('#daily-next').click();expect(page.locator('.daily-day-link')).to_have_count(0);expect(page.locator('.daily-calendar-empty')).to_contain_text('Add vehicles from Watchlist')
+ page.locator('#daily-today').click();page.locator('.daily-delivery summary').click();page.locator('#daily-manage-notifications').click();expect(page).to_have_url(BASE+'/auction-notifications')
+ form=page.locator('#auction-notifications-form');form.locator('[name=watch_all]').check();form.locator('[name=search_all]').check();form.locator('[name=enabled]').check();form.locator('[name=reminders]').check();form.locator('[name=lead_minutes]').fill('45');form.locator('[name=time]').fill('08:30');form.locator('button').click();expect(page.locator('#auction-notification-status')).to_have_text('Auction notification settings saved.')
+ page.reload();expect(form.locator('[name=lead_minutes]')).to_have_value('45');expect(form.locator('[name=time]')).to_have_value('08:30')
+ page.goto(BASE+'/watchlist');expect(page.get_by_label('Daily auction list',exact=True)).to_be_checked();expect(page.get_by_label('Daily auction list',exact=True)).to_be_enabled()
+ page.goto(BASE+'/lots/90000001?inventory=archived');expect(page.locator('#photo-position')).to_have_text('1 / 2');page.locator('#photo-next').click();expect(page.locator('#photo-position')).to_have_text('2 / 2');page.locator('#fullscreen-photo').click();expect(page.locator('#high-photo')).to_have_attribute('src','https://cs.copart.com/batch/2_hrs.jpg');page.locator('#photo-viewer').press('Escape')
+ page.set_viewport_size({'width':390,'height':844});page.goto(BASE+'/daily-auctions');expect(page.locator('.daily-auction-card')).to_have_count(1);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+ admin_context,admin=context();login(admin,'batch-admin@example.test');admin.goto(BASE+'/?lot_number=70000001');expect(admin.locator('.vehicle-note-button')).to_have_count(0)
+ admin.goto(BASE+'/admin');admin.locator('#refresh-outcome-filter').click();expect(admin.locator('#recent-runs')).to_contain_text('Fault');expect(admin.locator('#recent-runs .passed')).to_have_count(0);admin.locator('#refresh-outcome-filter').click();expect(admin.locator('#recent-runs .passed')).to_have_count(50)
+ admin.locator('#tab-users').click();admin.locator('#user-search').fill('batch-buyer@');admin.get_by_role('button',name='Activity for batch-buyer@example.test',exact=True).click();expect(admin.locator('#user-activity-cards')).to_contain_text('Active time');expect(admin.locator('#user-activity-visits tr').first).to_be_visible();admin.locator('#user-activity-period').select_option('7');expect(admin.locator('#user-activity-status')).to_contain_text('Activity timing');admin.get_by_role('button',name='Close user activity').click()
+ admin.locator('#tab-performance').click();expect(admin.locator('#performance-user-list input')).to_have_count(10);expect(admin.locator('[data-refresh-marker]').first).to_be_visible()
+ admin.locator('#performance-user-search').fill('batch-buyer@');admin.get_by_label('Compare batch-buyer@example.test',exact=True).check();expect(admin.locator('[data-performance-user="batch-buyer"]').first).to_be_visible();expect(admin.locator('#performance-user-summary')).to_contain_text('batch-buyer@example.test')
+ admin.locator('#performance-user-search').fill('batch-admin@');admin.get_by_label('Compare batch-admin@example.test',exact=True).check();expect(admin.locator('[data-performance-user="batch-admin"]').first).to_be_visible();expect(admin.locator('#performance-user-legend')).to_contain_text('batch-buyer@example.test');expect(admin.locator('#performance-user-legend')).to_contain_text('batch-admin@example.test')
+ admin.locator('#performance-refresh-markers').uncheck();expect(admin.locator('[data-refresh-marker]')).to_have_count(0)
+ admin.screenshot(path='/tmp/admin-user-comparison.png',full_page=True)
+ assert not errors,errors
+ print('Private account notes and card icons; public/non-secure fee defaults, secure override and saved settings; compact populated-only calendar, empty-state explanation, unread/recent changes, account auction controls; full archived gallery; non-passing history; user activity and multi-user performance graphs/refresh markers passed.')
+ browser.close()

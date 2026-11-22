@@ -1,0 +1,29 @@
+<a class="skip-link" href="#{{ 'inventory' if is_search else 'main-content' }}">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="/" aria-label="Salvage Lot Watch home"><img class="brand-logo" src="/static/brand/salvage-lot-watch.png" alt="Salvage Lot Watch" width="2179" height="722" fetchpriority="high"></a>
+{% set on_daily = request.path == '/daily-auctions' or (request.path.startswith('/lots/') and request.args.get('return_to') == '/daily-auctions') %}
+<nav aria-label="Main">
+<a href="{{ '#inventory' if is_search else '/' }}"{% if request.path == '/' or (request.path.startswith('/lots/') and not on_daily) %} class="nav-current" aria-current="page"{% endif %}>Inventory</a>
+<a href="/saved-searches"{% if request.path == '/saved-searches' %} class="nav-current" aria-current="page"{% endif %}>Saved searches</a>
+<a href="/watchlist"{% if request.path == '/watchlist' %} class="nav-current" aria-current="page"{% endif %}>Watchlist</a>
+<a href="/daily-auctions"{% if on_daily %} class="nav-current" aria-current="page"{% endif %}>Daily auction list</a>
+<a id="alerts-link" href="/alerts" hidden{% if request.path == '/alerts' %} class="nav-current" aria-current="page"{% endif %}>Alerts <span id="alerts-count">0</span></a>
+<button id="account-trigger" class="text-button{% if request.path in ('/settings','/auction-notifications') %} nav-current{% endif %}"{% if request.path in ('/settings','/auction-notifications') %} aria-current="page"{% endif %}>Sign in</button>
+<a id="admin-link" href="/admin" hidden{% if request.path == '/admin' %} class="nav-current" aria-current="page"{% endif %}>Admin</a>
+</nav>
+<span class="currency-picker" title="Choose display currency"><svg class="currency-globe" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="16" cy="16" rx="6.5" ry="13" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4 11h24M4 21h24M3 16h26" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="16" cy="16" r="7.5" fill="white"/><path d="M19.2 12.5c-.7-.8-1.7-1.2-3.1-1.2-1.8 0-3.1.9-3.1 2.3 0 3.4 6.1 1.5 6.1 4.7 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.6-.5-3.5-1.4M16 9.7v12.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="selected-currency-code" aria-hidden="true">USD</span><select id="display-currency" aria-label="Display currency" autocomplete="off"><option value="USD">USD</option></select></span><span id="currency-status" class="sr-only" role="status"></span>
+</div></header>
+
+<script src="/static/currency.js" defer></script>
+<script src="/static/currency_admin.js" defer></script>
+<script src="/static/tooltips.js" defer></script>
+
+<script src="/static/alert_popups.js" defer></script>
+
+<script src="/static/performance.js" data-route="{{ request.url_rule.rule if request.url_rule else 'unmatched' }}" defer></script>
+
+<script src="/static/user_activity.js" defer></script>
+
+<script src="/static/vehicle_notes.js" defer></script>
+
+<script src="/static/price_fees.js" defer></script>

@@ -1,0 +1,3 @@
+# Separate from Flask runtime; only used for the existing exporter's manual download.
+pandas==2.3.3
+requests==2.32.5

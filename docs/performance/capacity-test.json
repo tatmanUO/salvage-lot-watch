@@ -1,0 +1,411 @@
+{
+  "registered_accounts": 1000,
+  "inventory_lots": 142804,
+  "seconds_per_level": 30,
+  "scenario": "Authenticated browsing every 3\u20137 seconds plus alert polling every 15 seconds and anonymous timing batches every 10 seconds; HTTP API only, no external images/providers",
+  "levels": [
+    {
+      "active_users": 25,
+      "elapsed_s": 30.05,
+      "requests_per_second": 9.45,
+      "requests": 284,
+      "errors": 0,
+      "avg_ms": 10.3,
+      "p50_ms": 3.36,
+      "p95_ms": 15.19,
+      "p99_ms": 56.45,
+      "max_ms": 648.3,
+      "cases": {
+        "alert_poll": {
+          "requests": 50,
+          "errors": 0,
+          "avg_ms": 3.05,
+          "p50_ms": 3.06,
+          "p95_ms": 4.19,
+          "p99_ms": 4.45,
+          "max_ms": 4.45
+        },
+        "bin_budget": {
+          "requests": 8,
+          "errors": 0,
+          "avg_ms": 11.34,
+          "p50_ms": 11.41,
+          "p95_ms": 11.86,
+          "p99_ms": 11.86,
+          "max_ms": 11.86
+        },
+        "detail": {
+          "requests": 34,
+          "errors": 0,
+          "avg_ms": 3.07,
+          "p50_ms": 3.02,
+          "p95_ms": 4.26,
+          "p99_ms": 4.76,
+          "max_ms": 4.76
+        },
+        "nearest_250": {
+          "requests": 9,
+          "errors": 0,
+          "avg_ms": 150.66,
+          "p50_ms": 13.67,
+          "p95_ms": 648.3,
+          "p99_ms": 648.3,
+          "max_ms": 648.3
+        },
+        "nearest_all": {
+          "requests": 10,
+          "errors": 0,
+          "avg_ms": 14.39,
+          "p50_ms": 14.71,
+          "p95_ms": 15.19,
+          "p99_ms": 15.19,
+          "max_ms": 15.19
+        },
+        "newest": {
+          "requests": 9,
+          "errors": 0,
+          "avg_ms": 4.95,
+          "p50_ms": 4.91,
+          "p95_ms": 6.15,
+          "p99_ms": 6.15,
+          "max_ms": 6.15
+        },
+        "options": {
+          "requests": 20,
+          "errors": 0,
+          "avg_ms": 12.33,
+          "p50_ms": 5.2,
+          "p95_ms": 54.33,
+          "p99_ms": 56.45,
+          "max_ms": 56.45
+        },
+        "oregon": {
+          "requests": 11,
+          "errors": 0,
+          "avg_ms": 6.28,
+          "p50_ms": 6.09,
+          "p95_ms": 7.7,
+          "p99_ms": 7.7,
+          "max_ms": 7.7
+        },
+        "price": {
+          "requests": 8,
+          "errors": 0,
+          "avg_ms": 5.12,
+          "p50_ms": 4.86,
+          "p95_ms": 7.57,
+          "p99_ms": 7.57,
+          "max_ms": 7.57
+        },
+        "telemetry_flush": {
+          "requests": 75,
+          "errors": 0,
+          "avg_ms": 2.43,
+          "p50_ms": 2.37,
+          "p95_ms": 3.57,
+          "p99_ms": 7.94,
+          "max_ms": 7.94
+        },
+        "toyota": {
+          "requests": 15,
+          "errors": 0,
+          "avg_ms": 11.25,
+          "p50_ms": 11.11,
+          "p95_ms": 12.33,
+          "p99_ms": 12.33,
+          "max_ms": 12.33
+        },
+        "varied_filters": {
+          "requests": 20,
+          "errors": 0,
+          "avg_ms": 14.09,
+          "p50_ms": 14.13,
+          "p95_ms": 19.17,
+          "p99_ms": 20.68,
+          "max_ms": 20.68
+        },
+        "watchlist": {
+          "requests": 15,
+          "errors": 0,
+          "avg_ms": 2.92,
+          "p50_ms": 3.13,
+          "p95_ms": 3.56,
+          "p99_ms": 3.56,
+          "max_ms": 3.56
+        }
+      }
+    },
+    {
+      "active_users": 100,
+      "elapsed_s": 30.06,
+      "requests_per_second": 37.26,
+      "requests": 1120,
+      "errors": 0,
+      "avg_ms": 5.63,
+      "p50_ms": 3.12,
+      "p95_ms": 14.28,
+      "p99_ms": 17.52,
+      "max_ms": 612.4,
+      "cases": {
+        "alert_poll": {
+          "requests": 199,
+          "errors": 0,
+          "avg_ms": 2.84,
+          "p50_ms": 2.75,
+          "p95_ms": 3.97,
+          "p99_ms": 4.8,
+          "max_ms": 5.36
+        },
+        "bin_budget": {
+          "requests": 47,
+          "errors": 0,
+          "avg_ms": 11.37,
+          "p50_ms": 11.27,
+          "p95_ms": 12.63,
+          "p99_ms": 13.65,
+          "max_ms": 13.65
+        },
+        "detail": {
+          "requests": 135,
+          "errors": 0,
+          "avg_ms": 2.87,
+          "p50_ms": 2.75,
+          "p95_ms": 4.23,
+          "p99_ms": 4.53,
+          "max_ms": 4.68
+        },
+        "nearest_250": {
+          "requests": 39,
+          "errors": 0,
+          "avg_ms": 29.17,
+          "p50_ms": 13.7,
+          "p95_ms": 18.62,
+          "p99_ms": 612.4,
+          "max_ms": 612.4
+        },
+        "nearest_all": {
+          "requests": 40,
+          "errors": 0,
+          "avg_ms": 14.62,
+          "p50_ms": 14.26,
+          "p95_ms": 16.87,
+          "p99_ms": 18.76,
+          "max_ms": 18.76
+        },
+        "newest": {
+          "requests": 50,
+          "errors": 0,
+          "avg_ms": 4.55,
+          "p50_ms": 4.44,
+          "p95_ms": 5.84,
+          "p99_ms": 7.98,
+          "max_ms": 7.98
+        },
+        "options": {
+          "requests": 72,
+          "errors": 0,
+          "avg_ms": 4.12,
+          "p50_ms": 4.25,
+          "p95_ms": 5.77,
+          "p99_ms": 6.75,
+          "max_ms": 6.75
+        },
+        "oregon": {
+          "requests": 38,
+          "errors": 0,
+          "avg_ms": 5.85,
+          "p50_ms": 5.68,
+          "p95_ms": 7.44,
+          "p99_ms": 9.11,
+          "max_ms": 9.11
+        },
+        "price": {
+          "requests": 47,
+          "errors": 0,
+          "avg_ms": 4.69,
+          "p50_ms": 4.68,
+          "p95_ms": 5.93,
+          "p99_ms": 6.35,
+          "max_ms": 6.35
+        },
+        "telemetry_flush": {
+          "requests": 299,
+          "errors": 0,
+          "avg_ms": 2.02,
+          "p50_ms": 1.93,
+          "p95_ms": 3.14,
+          "p99_ms": 3.79,
+          "max_ms": 3.84
+        },
+        "toyota": {
+          "requests": 36,
+          "errors": 0,
+          "avg_ms": 11.29,
+          "p50_ms": 11.16,
+          "p95_ms": 14.01,
+          "p99_ms": 14.07,
+          "max_ms": 14.07
+        },
+        "varied_filters": {
+          "requests": 85,
+          "errors": 0,
+          "avg_ms": 12.1,
+          "p50_ms": 13.26,
+          "p95_ms": 18.32,
+          "p99_ms": 24.74,
+          "max_ms": 24.74
+        },
+        "watchlist": {
+          "requests": 33,
+          "errors": 0,
+          "avg_ms": 2.76,
+          "p50_ms": 2.62,
+          "p95_ms": 3.83,
+          "p99_ms": 3.9,
+          "max_ms": 3.9
+        }
+      }
+    },
+    {
+      "active_users": 300,
+      "elapsed_s": 30.07,
+      "requests_per_second": 112.27,
+      "requests": 3376,
+      "errors": 0,
+      "avg_ms": 4.97,
+      "p50_ms": 2.75,
+      "p95_ms": 14.55,
+      "p99_ms": 17.62,
+      "max_ms": 54.59,
+      "cases": {
+        "alert_poll": {
+          "requests": 599,
+          "errors": 0,
+          "avg_ms": 2.6,
+          "p50_ms": 2.4,
+          "p95_ms": 3.8,
+          "p99_ms": 5.04,
+          "max_ms": 13.17
+        },
+        "bin_budget": {
+          "requests": 125,
+          "errors": 0,
+          "avg_ms": 11.08,
+          "p50_ms": 10.92,
+          "p95_ms": 12.81,
+          "p99_ms": 13.38,
+          "max_ms": 14.37
+        },
+        "detail": {
+          "requests": 398,
+          "errors": 0,
+          "avg_ms": 2.73,
+          "p50_ms": 2.42,
+          "p95_ms": 4.19,
+          "p99_ms": 11.1,
+          "max_ms": 19.46
+        },
+        "nearest_250": {
+          "requests": 123,
+          "errors": 0,
+          "avg_ms": 13.82,
+          "p50_ms": 13.59,
+          "p95_ms": 16.63,
+          "p99_ms": 19.87,
+          "max_ms": 25.92
+        },
+        "nearest_all": {
+          "requests": 122,
+          "errors": 0,
+          "avg_ms": 14.59,
+          "p50_ms": 14.49,
+          "p95_ms": 16.75,
+          "p99_ms": 17.92,
+          "max_ms": 18.25
+        },
+        "newest": {
+          "requests": 102,
+          "errors": 0,
+          "avg_ms": 4.4,
+          "p50_ms": 4.23,
+          "p95_ms": 6.19,
+          "p99_ms": 7.02,
+          "max_ms": 8.28
+        },
+        "options": {
+          "requests": 228,
+          "errors": 0,
+          "avg_ms": 4.16,
+          "p50_ms": 4.12,
+          "p95_ms": 5.51,
+          "p99_ms": 6.82,
+          "max_ms": 54.59
+        },
+        "oregon": {
+          "requests": 118,
+          "errors": 0,
+          "avg_ms": 5.92,
+          "p50_ms": 5.5,
+          "p95_ms": 8.42,
+          "p99_ms": 10.25,
+          "max_ms": 15.33
+        },
+        "price": {
+          "requests": 153,
+          "errors": 0,
+          "avg_ms": 4.31,
+          "p50_ms": 4.04,
+          "p95_ms": 6.24,
+          "p99_ms": 8.02,
+          "max_ms": 8.07
+        },
+        "telemetry_flush": {
+          "requests": 896,
+          "errors": 0,
+          "avg_ms": 1.85,
+          "p50_ms": 1.69,
+          "p95_ms": 2.76,
+          "p99_ms": 3.15,
+          "max_ms": 4.33
+        },
+        "toyota": {
+          "requests": 117,
+          "errors": 0,
+          "avg_ms": 10.89,
+          "p50_ms": 10.66,
+          "p95_ms": 12.51,
+          "p99_ms": 12.78,
+          "max_ms": 17.62
+        },
+        "varied_filters": {
+          "requests": 275,
+          "errors": 0,
+          "avg_ms": 11.83,
+          "p50_ms": 12.54,
+          "p95_ms": 18.55,
+          "p99_ms": 20.71,
+          "max_ms": 34.84
+        },
+        "watchlist": {
+          "requests": 120,
+          "errors": 0,
+          "avg_ms": 2.65,
+          "p50_ms": 2.38,
+          "p95_ms": 3.7,
+          "p99_ms": 6.33,
+          "max_ms": 18.8
+        }
+      }
+    }
+  ],
+  "burst_300": {
+    "elapsed_s": 0.73,
+    "requests": 300,
+    "errors": 0,
+    "avg_ms": 247.82,
+    "p50_ms": 252.91,
+    "p95_ms": 453.33,
+    "p99_ms": 515.96,
+    "max_ms": 524.29
+  }
+}

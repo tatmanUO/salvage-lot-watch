@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Salvage Lot Watch — Application Diagrams</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#18314b;background:#eef3f8}body{margin:0}header,main,footer{max-width:1500px;margin:auto;padding:28px}header{padding-bottom:8px}h1{font-size:clamp(26px,4vw,42px);margin:8px 0}h2{font-size:24px;margin:0 0 8px}p{line-height:1.6}small{color:#52677a}nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}a{color:#0861a9}nav a,button{background:#fff;border:1px solid #c6d6e5;border-radius:8px;padding:10px 14px;text-decoration:none;color:#18314b;font:inherit;cursor:pointer}section{background:white;border:1px solid #d6e1ec;border-radius:14px;margin-bottom:28px;padding:24px;box-shadow:0 6px 24px #18314b08}.canvas{overflow:auto;border-top:1px solid #edf1f5;padding-top:20px}.mermaid{margin:auto;min-width:650px;text-align:center}.mermaid svg{max-width:100%!important;height:auto}aside{border-left:4px solid #287cb9;padding:4px 18px;background:#e4eff9}.error{color:#942d22}@media print{nav,button{display:none}body{background:white}section{break-before:page;box-shadow:none;border:0;padding:0}.mermaid{min-width:0}header{padding:0}main{padding:0}}
+</style></head><body><header><small>SALVAGE LOT WATCH · PROJECT DOCUMENTATION · NOVEMBER 15, 2026</small><h1>How the application works</h1><p>Architecture, feature status, and the customer journey in three diagrams.</p><nav><a href="#diagram-1">Architecture</a><a href="#diagram-2">Roadmap</a><a href="#diagram-3">User flow</a><a href="application-diagrams.md">Detailed source and limitations</a><button onclick="window.print()">Print / Save PDF</button></nav><aside><p>Deployment update: the latest feature batch passed 194 automated tests and browser checks and is now deployed. The roadmap below preserves the original planning snapshot. GitHub publishing is paused; email is on hold. Ideas are not scheduled commitments.</p></aside><p id="render-status" role="status">Loading diagrams… This viewer needs internet access to load Mermaid. The Markdown source also renders on GitHub.</p></header><main><section id="diagram-1"><h2>System Architecture</h2><p>How the browser, Flask API, MongoDB, background worker, and external services connect.</p><div class="canvas"><pre class="mermaid">flowchart TB
+    Customer[&quot;Customer browser&lt;br/&gt;Inventory · vehicle details · saved searches&lt;br/&gt;Watchlist · daily auctions · alerts · account&quot;]
+    Admin[&quot;Administrator browser&lt;br/&gt;Users · refresh history · performance · settings&quot;]
+    subgraph Docker[&quot;Docker Compose — application host&quot;]
+        Web[&quot;Gunicorn + Flask 3.1.2&lt;br/&gt;HTML templates · REST JSON API&lt;br/&gt;Authentication · CSRF · ownership checks&quot;]
+        Search[&quot;Search engine&lt;br/&gt;Validated filters · local text parser&lt;br/&gt;Contextual choices · distance calculations&lt;br/&gt;Indexes · reference and result caches&quot;]
+        Features[&quot;Account features&lt;br/&gt;Saved searches · watches · notes&lt;br/&gt;Auction schedules · fee estimates&lt;br/&gt;Alerts · administration · metrics&quot;]
+        Worker[&quot;Background Python worker&lt;br/&gt;Refresh queue and lease&lt;br/&gt;Scheduled digests and reminders&lt;br/&gt;Alert evaluation · delivery retries · cleanup&quot;]
+        Import[&quot;Snapshot pipeline&lt;br/&gt;Download → validate → stage → index&lt;br/&gt;Record history and removed lots&lt;br/&gt;Atomically publish active inventory&quot;]
+        Mongo[(&quot;MongoDB 7.0 · persistent volume&lt;br/&gt;Active and archived lots · price history · gallery metadata&lt;br/&gt;Accounts · sessions · saved searches · watches · notes&lt;br/&gt;Alerts · delivery jobs · settings · metrics · refresh logs&quot;)]
+        Files[&quot;Private local files&lt;br/&gt;Ignored .env and deployment secrets&lt;br/&gt;Read-only exporter configuration · CSV exports&quot;]
+        Fees[&quot;Versioned U.S. fee tables&lt;br/&gt;Local Decimal-based calculator&lt;br/&gt;Buyer and payment preferences&quot;]
+    end
+    Feed[&quot;Authorized Copart inventory feed&quot;]
+    Gallery[&quot;Copart gallery metadata and image CDN&quot;]
+    Geo[&quot;ZIP lookup service&lt;br/&gt;Browser IP-to-ZIP suggestion&quot;]
+    Phone[&quot;ntfy service → subscriber phone&quot;]
+    Customer --&gt;|&quot;HTML + vanilla JS fetch / JSON&quot;| Web
+    Admin --&gt;|&quot;Administrator-only requests&quot;| Web
+    Web --&gt; Search
+    Web --&gt; Features
+    Search &lt;--&gt; Mongo
+    Features &lt;--&gt; Mongo
+    Features --&gt; Fees
+    Web --&gt;|&quot;Queue manual refresh&quot;| Mongo
+    Worker &lt;--&gt; Mongo
+    Files --&gt; Worker
+    Worker --&gt;|&quot;Authorized scheduled download&quot;| Feed
+    Feed --&gt; Import
+    Worker --&gt; Import
+    Import --&gt; Mongo
+    Web --&gt;|&quot;Resolve gallery; retain URL manifest&quot;| Gallery
+    Customer --&gt;|&quot;Load image files&quot;| Gallery
+    Search --&gt;|&quot;Resolve ZIP when needed&quot;| Geo
+    Customer --&gt;|&quot;Optional approximate ZIP suggestion&quot;| Geo
+    Worker --&gt;|&quot;Queued phone deliveries&quot;| Phone
+    Mongo --&gt;|&quot;Account alerts returned through API&quot;| Web
+    Web --&gt;|&quot;Inbox and polled popups&quot;| Customer
+</pre></div></section><section id="diagram-2"><h2>Feature Roadmap</h2><p>Verified baseline, current implementation awaiting final verification, and deferred or suggested work.</p><div class="canvas"><pre class="mermaid">flowchart LR
+    subgraph Done[&quot;Completed — verified baseline&quot;]
+        D1[&quot;Inventory search&lt;br/&gt;Structured and text filters · contextual choices&lt;br/&gt;Distance · grid/list · remembered searches&quot;]
+        D2[&quot;Vehicle research&lt;br/&gt;Photos and click-centered zoom&lt;br/&gt;Auction dates · Buy It Now history&quot;]
+        D3[&quot;Accounts and monitoring&lt;br/&gt;Guest-to-account migration&lt;br/&gt;Saved searches · compact watchlists&lt;br/&gt;Change alerts · bulk selection and deletion&quot;]
+        D4[&quot;Auction planning and operations&lt;br/&gt;Daily auction calendar · morning delivery&lt;br/&gt;Archives and retention · refresh history&lt;br/&gt;Admin users · baseline performance metrics&quot;]
+    end
+    subgraph Current[&quot;In development — final verification / deployment&quot;]
+        C1[&quot;Buyer tools&lt;br/&gt;Private vehicle notes&lt;br/&gt;U.S. fee breakdowns and account defaults&quot;]
+        C2[&quot;Auction experience&lt;br/&gt;Central notification settings · start reminders&lt;br/&gt;Only populated calendar days&lt;br/&gt;Compact morning controls · recent-change briefing&quot;]
+        C3[&quot;Admin insight&lt;br/&gt;User activity and visit estimates&lt;br/&gt;Per-user performance comparisons&lt;br/&gt;Inventory refresh markers · non-passing filter&quot;]
+        C4[&quot;Archive galleries&lt;br/&gt;Durable photo URL manifests&lt;br/&gt;Recover available cached gallery metadata&quot;]
+    end
+    subgraph Next[&quot;Planned / deferred — scope labelled&quot;]
+        P1[&quot;Deferred by owner&lt;br/&gt;GitHub publication paused&lt;br/&gt;Email delivery on hold&quot;]
+        P2[&quot;Submission tasks&lt;br/&gt;Owner records 2–3 minute demo&lt;br/&gt;Add Canvas link and review reflection&quot;]
+        P3[&quot;Recommended release work&lt;br/&gt;HTTPS hosting · restore-tested backups&lt;br/&gt;Production capacity validation&lt;br/&gt;Credential review before publication&quot;]
+        P4[&quot;Ideas — not approved or scheduled&lt;br/&gt;Vehicle comparison · bid budgets&lt;br/&gt;Inspection checklist · purchase tracking&quot;]
+    end
+    D1 --&gt; C1
+    D2 --&gt; C4
+    D3 --&gt; C2
+    D4 --&gt; C3
+    C1 -.-&gt; P4
+    C2 -.-&gt; P3
+    C3 -.-&gt; P1
+    C4 -.-&gt; P2
+</pre></div></section><section id="diagram-3"><h2>Customer User Flow</h2><p>How customers search, research vehicles, save selections, plan auctions, and receive alerts.</p><div class="canvas"><pre class="mermaid">flowchart TB
+    Enter[&quot;Open Inventory&lt;br/&gt;Restore last search and grid/list preference&quot;]
+    Query[&quot;Type a description or choose filters&lt;br/&gt;Review interpreted filters · ZIP and distance · sort&quot;]
+    Results[&quot;Browse matching vehicle cards&lt;br/&gt;Photos · auction date · current price · source link&quot;]
+    Detail[&quot;Open vehicle&lt;br/&gt;Gallery and zoom · details · price history&lt;br/&gt;Copart link · fee estimate&quot;]
+    Auth{&quot;Signed in?&quot;}
+    Guest[&quot;Temporary watch or saved search&lt;br/&gt;Warn that browser-session selections can be lost&quot;]
+    Join[&quot;Create account or sign in&lt;br/&gt;Transfer temporary watches and searches&quot;]
+    Account[&quot;Account-owned watch or saved search&lt;br/&gt;Choose monitoring options&quot;]
+    Notes[&quot;Write private vehicle notes&lt;br/&gt;Open notepad icon on future cards&quot;]
+    Watch[&quot;Manage Watchlist&lt;br/&gt;Review last change · select vehicles&lt;br/&gt;Delete · disable alerts · add to daily list&quot;]
+    Saved[&quot;Manage Saved searches&lt;br/&gt;Edit filters · enable/disable monitoring&lt;br/&gt;Review matches and delivery history&quot;]
+    Settings[&quot;Account → Auction notifications&lt;br/&gt;Choose sources, lead time and morning time&lt;br/&gt;ZIP-derived or manual zone · in-app/phone&quot;]
+    Daily[&quot;Daily auction list&lt;br/&gt;Only dates with scheduled vehicles&lt;br/&gt;Navigate weeks · recent changes · Copart links&quot;]
+    Check[&quot;Background checks&lt;br/&gt;Published inventory changes&lt;br/&gt;Morning time or auction reminder becomes due&quot;]
+    Alerts[&quot;Receive in-app alert or configured phone push&lt;br/&gt;Change popups: up to 3 individual; larger batches grouped&quot;]
+    Inbox[&quot;Alerts page&lt;br/&gt;Read · manage unread alerts&lt;br/&gt;Select individual or all alerts · delete selected&quot;]
+    Return[&quot;Return to Inventory&lt;br/&gt;Last search remains available&quot;]
+    Enter --&gt; Query --&gt; Results
+    Results --&gt; Detail
+    Detail --&gt;|&quot;Back to results&quot;| Return
+    Return --&gt; Results
+    Results --&gt;|&quot;Watch or save search&quot;| Auth
+    Detail --&gt;|&quot;Watch vehicle&quot;| Auth
+    Auth --&gt;|&quot;No&quot;| Guest
+    Guest --&gt;|&quot;Sign up or sign in now&quot;| Join --&gt; Account
+    Guest --&gt;|&quot;Continue as guest&quot;| Results
+    Auth --&gt;|&quot;Yes&quot;| Account
+    Detail --&gt;|&quot;Account required&quot;| Notes
+    Account --&gt; Watch
+    Account --&gt; Saved
+    Watch --&gt;|&quot;Include vehicles&quot;| Daily
+    Saved --&gt;|&quot;Include matching vehicles&quot;| Daily
+    Account --&gt; Settings
+    Settings --&gt;|&quot;All selected source types or explicit selections&quot;| Daily
+    Daily --&gt;|&quot;Open vehicle&quot;| Detail
+    Settings --&gt; Check
+    Watch --&gt; Check
+    Saved --&gt; Check
+    Check --&gt;|&quot;Eligible event and delivery enabled&quot;| Alerts --&gt; Inbox
+    Inbox --&gt;|&quot;Investigate vehicle&quot;| Detail
+</pre></div></section></main><footer><p>Images are served by Copart; retained gallery metadata is not an image backup. The app uses a local search parser, not runtime AI inference. See the source document for account, fee, and notification boundaries.</p></footer>
+<script type="module">
+try {
+ const {default:mermaid}=await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
+ mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',themeVariables:{primaryColor:'#e8f2fb',primaryTextColor:'#18314b',primaryBorderColor:'#4d8bbe',lineColor:'#526d87',secondaryColor:'#eef7ee',tertiaryColor:'#fff7e7',fontFamily:'system-ui, sans-serif'},flowchart:{htmlLabels:true,curve:'basis',useMaxWidth:true}});
+ await mermaid.run({querySelector:'.mermaid'});
+ document.getElementById('render-status').textContent='Three diagrams ready. Use Print / Save PDF to export.';
+} catch(error) {
+ const status=document.getElementById('render-status');status.className='error';status.textContent='Diagrams could not render. Check internet access or open the Markdown source on GitHub. Diagram text remains below.';
+}
+</script></body></html>

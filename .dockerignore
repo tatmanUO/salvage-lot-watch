@@ -1,0 +1,13 @@
+.git
+.env
+.venv
+__pycache__
+copart
+copart.py
+artifacts
+
+.env.*
+!.env.example
+.aws
+.codex
+.agents

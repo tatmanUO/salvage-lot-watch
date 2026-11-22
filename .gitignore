@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+*.ini
+copart/
+salesdata.csv
+*.csv.tmp
+copart.py
+__pycache__/
+.venv/
+.pytest_cache/
+artifacts/review/
+
+.venv-browser/

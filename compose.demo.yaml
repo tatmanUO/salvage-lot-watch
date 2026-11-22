@@ -1,0 +1,32 @@
+# Standalone public demo: no private exporter, credentials, or live feed required.
+services:
+  mongo:
+    image: mongo:7.0
+    volumes:
+      - demo-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8001:8000"
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/copart_demo
+    depends_on:
+      mongo:
+        condition: service_healthy
+  worker:
+    build: .
+    command: ["python", "refresh_worker.py"]
+    env_file: .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/copart_demo
+    depends_on:
+      mongo:
+        condition: service_healthy
+volumes:
+  demo-mongo-data:
