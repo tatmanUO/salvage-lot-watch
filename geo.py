@@ -145,6 +145,20 @@ def iter_matches(lots,db,criteria):
     pipeline,_=matching_pipeline(lots,db,query,args)
     return lots.aggregate(pipeline+[{'$project':{'_id':1,'year':1,'make':1,'model':1,'auction':1,'bin_price_event_id':1,'bin_price_changed_at':1,'city':1,'state':1,'price':1,'currency':1,'bin_price_before':1,'bin_price_change_amount':1,'bin_price_change_percent':1,'archive_event_id':1,'archived_at':1,'sale_date':1,'thumbnail_url':1,'sale_status':1,'listing_url':1,'country':1,'vehicle_type':1,'title_group':1,'details.Auction.Sale time (HHMM)':1,'details.Auction.Time Zone':1}}],allowDiskUse=True)
 
+SCHEDULED_AUCTION = {'sale_date': {'$type': 'string', '$ne': ''}}
+
+
+def auction_date_page(lots, query, projection, order, offset, size):
+    """Keep pending auctions last using the existing date index."""
+    scheduled = {'$and': [query, SCHEDULED_AUCTION]}
+    rows = list(lots.find(scheduled, projection).sort(order).skip(offset).limit(size))
+    if len(rows) < size:
+        pending = {'$and': [query, {'$nor': [SCHEDULED_AUCTION]}]}
+        pending_offset = max(0, offset - lots.count_documents(scheduled)) if offset and not rows else 0
+        rows.extend(lots.find(pending, projection).sort(order).skip(pending_offset).limit(size - len(rows)))
+    return rows
+
+
 def search_results(lots, db, query, args, page, size, projection=None):
     sort=args.get('sort','lot')
     sorts={'lot':[('_id',1)],'nearest':[('_distance_unknown',1),('distance_miles',1),('_id',1)],'year_desc':[('year',-1),('_id',1)],'price_asc':[('price',1),('_id',1)],'sale_date':[('sale_date',1),('_id',1)],'odometer_asc':[('odometer',1),('_id',1)]}
@@ -155,7 +169,12 @@ def search_results(lots, db, query, args, page, size, projection=None):
         excluded=metadata.get('search_excluded_ids')
         global_query={'_id':{'$nin':excluded}} if excluded else {}
         total=metadata['searchable_count'] if excluded is not None and query==global_query and 'searchable_count' in metadata else lots.count_documents(query)
-        items=list(lots.find(query,projection).sort(sorts[sort]).skip((page-1)*size).limit(size));warnings=[]
+        offset = (page - 1) * size
+        if sort == 'sale_date':
+            items = auction_date_page(lots, query, projection, sorts[sort], offset, size)
+        else:
+            items = list(lots.find(query, projection).sort(sorts[sort]).skip(offset).limit(size))
+        warnings = []
         origin=args.get('distance_zip') or args.get('zip')
         if origin and items:
             try:values,missing=distances(lots,db,(query if args.get('zip') and args.get('radius')=='0' else {'_id':{'$in':[item['_id'] for item in items]}}),origin)
@@ -172,9 +191,18 @@ def search_results(lots, db, query, args, page, size, projection=None):
         values,missing=distances(lots,db,query,args['zip'])
         return nearest_page(lots,query,args,page,size,projection,values,missing,cached_groups(lots,query,YARD_EXPR))
     pipeline,warnings=matching_pipeline(lots,db,query,args)
-    pipeline.append({'$facet':{'items':[{'$sort':dict(sorts[sort])},{'$skip':(page-1)*size},{'$limit':size}]+([{'$project':projection}] if projection else []), 'count':[{'$count':'total'}]}})
+    order = dict(sorts[sort])
+    if sort == 'sale_date':
+        pipeline.append({'$set': {'_auction_pending': {'$cond': [
+            {'$and': [{'$eq': [{'$type': '$sale_date'}, 'string']}, {'$ne': ['$sale_date', '']}]},
+            0, 1,
+        ]}}})
+        order = {'_auction_pending': 1, **order}
+    pipeline.append({'$facet':{'items':[{'$sort':order},{'$skip':(page-1)*size},{'$limit':size}]+([{'$project':projection}] if projection else []), 'count':[{'$count':'total'}]}})
     data=next(lots.aggregate(pipeline,allowDiskUse=True))
-    for item in data['items']:item.pop('_distance_unknown',None)
+    for item in data['items']:
+        item.pop('_distance_unknown', None)
+        item.pop('_auction_pending', None)
     return data['items'],data['count'][0]['total'] if data['count'] else 0,warnings
 
 

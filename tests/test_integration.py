@@ -44,3 +44,22 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(self.lots.count_documents({}), 6)
         self.assertEqual(self.lots.find_one({'_id': '00010001'})['price'], 999)
         self.assertEqual(self.web.get('/').status_code, 200)
+
+    def test_auction_date_sorts_scheduled_before_pending_across_pages(self):
+        self.lots.insert_many([
+            {'_id': '00010001', 'sale_date': None},
+            {'_id': '00010002', 'sale_date': '2026-12-02'},
+            {'_id': '00010003', 'sale_date': ''},
+            {'_id': '00010004', 'sale_date': '2026-11-25'},
+            {'_id': '00010005'},
+        ])
+        for reverse, scheduled in [('false', ['00010004', '00010002']),
+                                   ('true', ['00010002', '00010004'])]:
+            with self.subTest(reverse=reverse):
+                items = []
+                for page in range(1, 4):
+                    response = self.web.get(f'/api/lots?sort=sale_date&reverse={reverse}&page_size=2&page={page}')
+                    self.assertEqual(response.status_code, 200)
+                    items.extend(row['lot_number'] for row in response.get_json()['items'])
+                self.assertEqual(items[:2], scheduled)
+                self.assertCountEqual(items[2:], ['00010001', '00010003', '00010005'])
