@@ -6,7 +6,10 @@ Salvage Lot Watch helps users search auction vehicles, save searches, and monito
 
 ## Quick start
 
-Try the [hosted live demo](https://tatman.ddns.net:8444/) in your browser.
+> [!TIP]
+> **[Open the hosted live demo →](https://tatman.ddns.net:8444/)**
+>
+> Search live auction inventory in your browser. No local setup required.
 
 ### Run the local demo
 
