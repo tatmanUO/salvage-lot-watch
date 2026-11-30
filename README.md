@@ -55,7 +55,7 @@ I’m really into cars and have spend way too much time looking at wrecked cars 
 
 ### What AI tool(s) did you use, and for what specific tasks? Include exact prompts or model endpoints you used (if not secret).
 
-I used ChatGPT to create the first prompt and then fine tuned it within Codex from there. I did not write a line of code in this project. It was all done within Codex. I essentially acted as the designer and manager for this. I’ll include a project-prompts.md for my initial round of prompts.
+I used ChatGPT to create the first prompt and then fine tuned it within Codex from there. I did not write a line of code in this project. It was all done within Codex. I essentially acted as the designer and manager for this. You can read my initial round of prompts in [project-prompts.md](project-prompts.md).
 
 ### What did you learn by applying the code / building the project?
 
