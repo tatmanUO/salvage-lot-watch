@@ -1,8 +1,6 @@
+**Repository:** [tatmanUO/salvage-lot-watch](https://github.com/tatmanUO/salvage-lot-watch/)
+
 # Salvage Lot Watch — CS 322
-
-**Bitbucket repository:** Pending. Replace this line with the repository URL after uploading the project to Bitbucket.
-
-**Canvas demo video:** Pending. Replace this line with the Canvas link after uploading the 2–3 minute demo.
 
 Salvage Lot Watch helps users search auction vehicles, save searches, and monitor individual vehicles for status and Buy It Now changes.
 
@@ -49,10 +47,10 @@ The demo has its own MongoDB volume and uses port 8001. MongoDB uses port 27017 
 | REST / CRUD | Saved searches and individual lot watches support create, read, update, and delete. Representative routes appear below. |
 | UX | Grid/list results, asynchronous loading and error feedback, validated filters, detail galleries, saved searches, watch checkboxes, and notification inbox/popups. |
 | AI tool | OpenAI Codex assisted development, debugging, and test creation. No live model API is used by the app. See the exact prompt examples and scope below. |
-| Repository | Upload the project to Bitbucket and share the repository URL by the course deadline. |
+| Repository | The GitHub project link appears at the top of this README. |
 | No real credentials | `.env` and private exports/configuration are excluded from Git. `.env.example` contains placeholders only. A final staged/history secret scan remains a release check before publication. |
 | README | Setup, versions, test commands, API, and required question answers included. Student must review the reflection draft below. |
-| Video | Pending student recording and Canvas link. Suggested script: `docs/demo-video-plan.md`. |
+| Video | Submit the recording directly through Canvas. See the [demo plan](docs/demo-video-plan.md). |
 
 ## MongoDB data model
 
