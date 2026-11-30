@@ -1,14 +1,14 @@
 # Salvage Lot Watch — CS 322
 
-GitHub repository: https://github.com/tatmanUO/copart-mvp — planned URL; repository upload is paused and this URL is not yet a published submission.
+**Bitbucket repository:** Pending. Replace this line with the repository URL after uploading the project to Bitbucket.
 
-Canvas video: PENDING — student will record and upload a 2–3 minute demonstration, then replace this line with the Canvas link.
+**Canvas demo video:** Pending. Replace this line with the Canvas link after uploading the 2–3 minute demo.
 
 Salvage Lot Watch helps users search auction vehicles, save searches, and monitor individual vehicles for status and Buy It Now changes.
 
-Project diagrams: [system architecture, feature roadmap, and customer user flow](docs/application-diagrams.md). Open the [browser viewer](docs/application-diagrams.html) for all three diagrams and Print / Save PDF. The viewer loads Mermaid from a CDN and needs internet access; the Markdown diagrams render directly on GitHub.
+Project diagrams: [system architecture, feature roadmap, and customer user flow](docs/application-diagrams.md). Open the [browser viewer](docs/application-diagrams.html) for all three diagrams and Print / Save PDF. The browser viewer loads Mermaid from a CDN and needs internet access.
 
-## Submission status and requirements
+## Tech stack and MVP requirements
 
 | Requirement | Implementation / remaining action |
 | --- | --- |
@@ -19,12 +19,12 @@ Project diagrams: [system architecture, feature roadmap, and customer user flow]
 | REST / CRUD | Saved searches and individual lot watches support create, read, update, and delete. Representative routes appear below. |
 | UX | Grid/list results, asynchronous loading and error feedback, validated filters, detail galleries, saved searches, watch checkboxes, and notification inbox/popups. |
 | AI tool | OpenAI Codex assisted development, debugging, and test creation. No live model API is used by the app. See the exact prompt examples and scope below. |
-| Repository | GitHub is the required repository host. Publishing is paused. |
+| Repository | Upload the project to Bitbucket and share the repository URL by the course deadline. |
 | No real credentials | `.env` and private exports/configuration are excluded from Git. `.env.example` contains placeholders only. A final staged/history secret scan remains a release check before publication. |
 | README | Setup, versions, test commands, API, and required question answers included. Student must review the reflection draft below. |
 | Video | Pending student recording and Canvas link. Suggested script: `docs/demo-video-plan.md`. |
 
-## Run the public demo locally (no Copart credentials)
+## Run the public demo locally
 
 Install Docker with the Compose plugin and Python 3 on the host. From the repository root:
 
@@ -45,13 +45,15 @@ To stop without deleting data:
 docker compose -p slw-demo -f compose.demo.yaml down
 ```
 
-To run the complete automated suite against isolated test databases:
+## Run the tests
+
+With the demo stack running, execute the automated suite against isolated test databases:
 
 ```sh
 docker compose -p slw-demo -f compose.demo.yaml exec -T web python -m unittest discover -s tests -v
 ```
 
-Tests stub external feed, ZIP, photo, and phone notification calls. They exercise real MongoDB persistence and account isolation. The latest completed full run passed 198 tests; rerun after changes rather than treating this count as a fixed requirement.
+Tests stub external feed, ZIP, photo, and phone notification calls. They exercise real MongoDB persistence and account isolation.
 
 ## Required questions
 
@@ -71,7 +73,7 @@ OpenAI Codex was used as a coding assistant for iterative Flask/Python and vanil
 
 > Create a watchlist. Allow vehicles to be added to the watchlist in any situation that makes sense. Make a watch list page that lists all of the vehicles on the watchlist. Add check boxes for each item on the watchlist to chose if we want alerts and for what type of alerts. You can figure out the alert optins that make sense.
 
-There is no OpenAI/model endpoint, model credential, or paid inference dependency in the running app. `POST /api/search-draft` invokes the local deterministic parser in `search_parser.py`, not a language model. Its comprehensive test suite includes 50 named search scenarios plus additional boundary checks. The meaningful feature produced with AI assistance is the working search/monitoring workflow; it should not be described as live generative AI. The assignment explicitly lists code-assist as an allowed use. If live model inference is additionally required by the instructor, that would be a scope change rather than something currently implemented.
+Codex helped build and test **Describe what you’re looking for**, which turns a plain-English vehicle request into editable search filters. At runtime, `POST /api/search-draft` calls the rules-based parser in `search_parser.py`. The public demo runs without a model API key or inference service.
 
 ### What did you learn by applying the code / building the project?
 
@@ -791,3 +793,11 @@ The top-right currency selector supports USD, CAD, MXN, EUR, GBP, CHF, PLN, UAH,
 [Frankfurter](https://frankfurter.dev/) supplies daily reference rates through its v2 API, with no account or key. The background worker updates one shared MongoDB table, default every 60 minutes. Admin → Settings → Currency exchange rates accepts 15–10,080 minutes and shows the provider link, attempt/success times, next attempt, reference-date range and errors. Errors retain the last successful table and retry after at most 15 minutes. The API is called by the server, never once per user or price. Frequent polling does not make the source rates real-time. Currency settings and scheduling are separate from inventory refreshes.
 
 The site remains English-only. Interface translation, including dataset field labels, is a future decision; source vehicle data and the English search parser have not been translated.
+
+### Pushover phone notifications
+
+In **Account settings → Notifications**, select **Pushover**, enter the Pushover
+user key and an application API token from your Pushover account, then select
+**Use this provider**. Use **Send test push** to check delivery. Existing phone
+push selections for saved searches, watched lots, and auction notifications
+use the selected provider. Saved credentials are encrypted and kept private.
