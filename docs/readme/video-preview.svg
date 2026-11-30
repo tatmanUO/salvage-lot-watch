@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 182" width="780" height="182" role="img" aria-labelledby="title desc">
+  <title id="title">Watch the Salvage Lot Watch demo</title>
+  <desc id="desc">A play button opens the video in University of Oregon Panopto.</desc>
+  <defs>
+    <linearGradient id="background" x2="100%" y2="100%">
+      <stop stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#134e4a"/>
+    </linearGradient>
+  </defs>
+  <rect width="780" height="182" rx="19" fill="url(#background)"/>
+  <circle cx="88" cy="91" r="41" fill="#99f6e4"/>
+  <path d="M79 73l27 18-27 18z" fill="#134e4a" stroke="#134e4a" stroke-width="2" stroke-linejoin="round"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="151" y="84" fill="#f8fafc" font-size="30" font-weight="700">Watch the project demo</text>
+    <text x="152" y="116" fill="#ccfbf1" font-size="19">Salvage Lot Watch · University of Oregon Panopto</text>
+  </g>
+  <path d="M715 56h19v19m0-19-22 22" fill="none" stroke="#99f6e4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

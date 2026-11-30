@@ -4,6 +4,12 @@
 
 Salvage Lot Watch helps users search auction vehicles, save searches, and monitor individual vehicles for status and Buy It Now changes.
 
+## Demo video
+
+[![Watch the Salvage Lot Watch project demo on Panopto](docs/readme/video-preview.svg)](https://uoregon.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=fe019b6c-2018-4d71-b8d5-b512002d6d20)
+
+[Watch on University of Oregon Panopto](https://uoregon.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=fe019b6c-2018-4d71-b8d5-b512002d6d20)
+
 ## Quick start
 
 > [!TIP]
