@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 404" width="840" height="404" role="img" aria-labelledby="title desc">
+  <title id="title">MongoDB document model</title>
+  <desc id="desc">The demo stores inventory and saved searches in copart_demo and account data in copart_demo_accounts. A signed-in user's ID is stored as owner on saved searches, lot watches, vehicle notes, and alerts. The lot ID links watches, notes, alerts, and price observations to inventory. Both databases persist on one Docker volume.</desc>
+  <rect width="840" height="404" rx="20" fill="#f1f5f9"/>
+  <rect x="1" y="1" width="838" height="402" rx="19" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#334155">
+    <rect x="28" y="29" width="5" height="27" rx="2.5" fill="#087e73"/>
+    <text x="46" y="51" font-size="27" font-weight="700" fill="#0f172a">MongoDB document model</text>
+    <rect x="28" y="78" width="380" height="204" rx="12" fill="white" stroke="#cbd5e1"/>
+    <rect x="432" y="78" width="380" height="204" rx="12" fill="white" stroke="#cbd5e1"/>
+    <g font-size="18" font-weight="700" fill="#087e73">
+      <text x="44" y="107">Inventory · copart_demo</text>
+      <text x="448" y="107">Accounts · copart_demo_accounts</text>
+    </g>
+    <g stroke="#e2e8f0">
+      <path d="M44 119H392"/>
+      <path d="M448 119H796"/>
+    </g>
+    <g font-size="15">
+      <text x="44" y="144"><tspan font-weight="700">lots</tspan><tspan> · current listings, keyed by lot ID</tspan></text>
+      <text x="44" y="170"><tspan font-weight="700">lot_price_history</tspan><tspan> · price observations by lot</tspan></text>
+      <text x="44" y="196"><tspan font-weight="700">lot_archive_versions</tspan><tspan> · removed lot history</tspan></text>
+      <text x="44" y="222"><tspan font-weight="700">inventory_metadata</tspan><tspan> · snapshot metadata</tspan></text>
+      <text x="44" y="248"><tspan font-weight="700">saved_searches</tspan><tspan> · criteria and owner</tspan></text>
+      <text x="448" y="144"><tspan font-weight="700">users / sessions</tspan><tspan> · accounts and sign-in state</tspan></text>
+      <text x="448" y="170"><tspan font-weight="700">lot_watches</tspan><tspan> · lot ID, owner, and alert options</tspan></text>
+      <text x="448" y="196"><tspan font-weight="700">vehicle_notes</tspan><tspan> · private notes by owner and lot</tspan></text>
+      <text x="448" y="222"><tspan font-weight="700">alerts</tspan><tspan> · change records in the user’s inbox</tspan></text>
+      <text x="448" y="248"><tspan font-weight="700">notifications</tspan><tspan> · per-user delivery preferences</tspan></text>
+      <text x="28" y="317"><tspan font-weight="700">Account ID</tspan><tspan> links a signed-in user to saved searches, watches, notes, and alerts.</tspan></text>
+      <text x="28" y="343"><tspan font-weight="700">Lot ID</tspan><tspan> links listings to price history, watches, notes, and lot alerts.</tspan></text>
+      <text x="28" y="376" font-weight="600">MongoDB 7.0 stores both databases on the demo’s persistent Docker volume.</text>
+    </g>
+  </g>
+</svg>

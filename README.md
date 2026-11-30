@@ -30,6 +30,12 @@ Salvage Lot Watch helps users search auction vehicles, save searches, and monito
 | README | Setup, versions, test commands, API, and required question answers included. Student must review the reflection draft below. |
 | Video | Pending student recording and Canvas link. Suggested script: `docs/demo-video-plan.md`. |
 
+## MongoDB data model
+
+The demo uses separate MongoDB databases for inventory and account data. The app uses lot IDs to find vehicle history and account IDs to keep saved searches, watches, notes, and alerts scoped to their owners.
+
+![MongoDB collections in copart_demo and copart_demo_accounts, linked by lot ID and account ownership and stored on a persistent Docker volume](docs/readme/database.svg)
+
 ## Run the public demo locally
 
 Install Docker with the Compose plugin and Python 3 on the host. From the repository root:
