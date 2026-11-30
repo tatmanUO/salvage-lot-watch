@@ -47,11 +47,31 @@ docker compose -p slw-demo -f compose.demo.yaml down
 
 The demo has its own MongoDB volume and uses port 8001. MongoDB uses port 27017 inside the Compose network. The setup script creates local secrets in the Git-ignored `.env` file. The sample inventory omits vehicle photos. See the [private deployment instructions](#private-live-deployment-reference) for live inventory and photos.
 
+## Required questions
+
+### What is cool about your project? (Be concrete: what makes it unique or interesting?)
+
+I’m really into cars and have spend way too much time looking at wrecked cars that I want to buy at www.copart.com. I end up buying a few a year for various purposes. I never liked the Copart interface and really wanted to build one that works better for me. So, I made one. It’s cool to me because it’s the interface I want, and I added features that I find useful.
+
+### What AI tool(s) did you use, and for what specific tasks? Include exact prompts or model endpoints you used (if not secret).
+
+I used ChatGPT to create the first prompt and then fine tuned it within Codex from there. I did not write a line of code in this project. It was all done within Codex. I essentially acted as the designer and manager for this. I’ll include a project-prompts.md for my initial round of prompts.
+
+### What did you learn by applying the code / building the project?
+
+This is my first time using Codex. It’s freaking amazing. I thought using chat windows was pretty cool until I tried this. I have since created many other projects that I have been thinking about for a long time. I kind of hate coding but really enjoy building projects that are useful. I’m going to keep riding this train until it makes sense to get off.
+
+### What were the main technical challenges? How did you solve them?
+
+Using Codex made it super easy to develop this app. I implemented a sort by distance feature, and it was super slow at first. I thought about it for a while and had Codex create a lookup table that had every auction and the distance to each auction related to it. This made the search by distance way faster. Then, I was thinking about how it will be an issue if a new auction site showed up so I added a setting to rebuild the distance table every week.
+
 ## How the app works
 
 ![Demo architecture showing Docker Compose, vanilla JavaScript fetch requests, Flask, MongoDB, fixture import, and the background worker](docs/readme/stack.svg)
 
 ![Search flow from a plain-English request through editable filters to vehicle results and watch actions](docs/readme/search-flow.svg)
+
+![Codex assists development and testing, while the running app calls a local Python parser and returns editable filters](docs/readme/codex-workflow.svg)
 
 [Detailed architecture and customer flow](docs/application-diagrams.md) · [Printable diagram viewer](docs/application-diagrams.html)
 
@@ -65,10 +85,10 @@ The demo has its own MongoDB volume and uses port 8001. MongoDB uses port 27017 
 | JavaScript + AJAX | Vanilla JavaScript and browser `fetch()`; no frontend framework or third-party JavaScript libraries. |
 | REST / CRUD | Saved searches and individual lot watches support create, read, update, and delete. Representative routes appear below. |
 | UX | Grid/list results, asynchronous loading and error feedback, validated filters, detail galleries, saved searches, watch checkboxes, and notification inbox/popups. |
-| AI tool | OpenAI Codex assisted development, debugging, and test creation. No live model API is used by the app. See the exact prompt examples and scope below. |
+| AI tool | OpenAI Codex assisted development, debugging, and test creation. No live model API is used by the app. See the [AI tools answer](#what-ai-tools-did-you-use-and-for-what-specific-tasks-include-exact-prompts-or-model-endpoints-you-used-if-not-secret). |
 | Repository | The GitHub project link appears at the top of this README. |
 | No real credentials | `.env` and private exports/configuration are excluded from Git. `.env.example` contains placeholders only. A final staged/history secret scan remains a release check before publication. |
-| README | Setup, versions, test commands, API, and required question answers included. Student must review the reflection draft below. |
+| README | Setup, versions, test commands, API, and required question answers included. |
 | Video | Submit the recording directly through Canvas. See the [demo plan](docs/demo-video-plan.md). |
 
 ## MongoDB data model
@@ -76,36 +96,6 @@ The demo has its own MongoDB volume and uses port 8001. MongoDB uses port 27017 
 The demo uses separate MongoDB databases for inventory and account data. The app uses lot IDs to find vehicle history and account IDs to keep saved searches, watches, notes, and alerts scoped to their owners.
 
 ![MongoDB collections in copart_demo and copart_demo_accounts, linked by lot ID and account ownership and stored on a persistent Docker volume](docs/readme/database.svg)
-
-## Required questions
-
-### What is cool about your project?
-
-A user can describe a vehicle search in ordinary language, review the interpreted filters, save the search, and track individual lots from either search results or their detail pages. Watchlists distinguish status changes, Buy It Now availability, and price changes, with separate opt-ins per vehicle. Alerts include why they triggered. A new watch starts with a baseline so simply watching an existing vehicle does not produce an immediate change alert. Inventory refreshes stage a complete snapshot before publishing, keeping the prior inventory searchable if a download or import fails.
-
-### What AI tool(s) did you use, and for what specific tasks?
-
-OpenAI Codex was used as a coding assistant for iterative Flask/Python and vanilla JavaScript implementation, debugging, MongoDB integration, automated tests, and documentation. The project owner supplied feature requests and reviewed the behavior. Examples of exact user prompts from the development conversation are:
-
-> Add color as a filter.
-
-> Store whether the user last used list view or grid view and always go back to last used.
-
-> NOw that all the filters are in place do a deep dive on the describe what you're looking for to make sure we can pull out almost anything we want from a text request. Put together around 50 test cases to make sure it works.
-
-> Create a watchlist. Allow vehicles to be added to the watchlist in any situation that makes sense. Make a watch list page that lists all of the vehicles on the watchlist. Add check boxes for each item on the watchlist to chose if we want alerts and for what type of alerts. You can figure out the alert optins that make sense.
-
-Codex helped build and test **Describe what you’re looking for**, which turns a plain-English vehicle request into editable search filters. At runtime, `POST /api/search-draft` calls the rules-based parser in `search_parser.py`. The public demo runs without a model API key or inference service.
-
-![Codex assists development and testing, while the running app calls a local Python parser and returns editable filters](docs/readme/codex-workflow.svg)
-
-### What did you learn by applying the code / building the project?
-
-Student reflection draft — review and adapt to your own experience before submitting: Building the project demonstrated how a Flask JSON API connects browser `fetch()` calls to MongoDB, how to keep account-owned resources separate, and why imported data needs normalization and validation. The notification workflow showed the importance of baselines and stable event IDs: repeatedly processing the same snapshot must not repeatedly alert the user. AI-generated changes still needed code review and tests against database and browser behavior.
-
-### What were the main technical challenges? How did you solve them?
-
-Feed values are inconsistent, so the app normalizes imported fields and groups safe spacing/hyphen variants of vehicle names while avoiding unrestricted fuzzy merges. Natural-language requests can be ambiguous, so a deterministic parser presents a reviewable draft and flags unsupported restrictions. Failed imports must not erase the searchable inventory, so refreshes stage and validate a replacement before atomically publishing. Alerts need account isolation and retry safety, so resources are owner-scoped and notifications use durable baselines, unique IDs, and queued delivery. Private feed credentials must stay out of a public project, so the live key is stored encrypted server-side with its encryption secret outside Git; the public demo uses fixtures instead.
 
 ## Individual vehicle watchlist
 
