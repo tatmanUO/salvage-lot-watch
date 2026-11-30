@@ -6,7 +6,13 @@
 
 Salvage Lot Watch helps users search auction vehicles, save searches, and monitor individual vehicles for status and Buy It Now changes.
 
-Project diagrams: [system architecture, feature roadmap, and customer user flow](docs/application-diagrams.md). Open the [browser viewer](docs/application-diagrams.html) for all three diagrams and Print / Save PDF. The browser viewer loads Mermaid from a CDN and needs internet access.
+## How the app works
+
+![Demo architecture showing Docker Compose, vanilla JavaScript fetch requests, Flask, MongoDB, fixture import, and the background worker](docs/readme/stack.svg)
+
+![Search flow from a plain-English request through editable filters to vehicle results and watch actions](docs/readme/search-flow.svg)
+
+[Detailed architecture and customer flow](docs/application-diagrams.md) · [Printable diagram viewer](docs/application-diagrams.html)
 
 ## Tech stack and MVP requirements
 
@@ -75,6 +81,8 @@ OpenAI Codex was used as a coding assistant for iterative Flask/Python and vanil
 
 Codex helped build and test **Describe what you’re looking for**, which turns a plain-English vehicle request into editable search filters. At runtime, `POST /api/search-draft` calls the rules-based parser in `search_parser.py`. The public demo runs without a model API key or inference service.
 
+![Codex assists development and testing, while the running app calls a local Python parser and returns editable filters](docs/readme/codex-workflow.svg)
+
 ### What did you learn by applying the code / building the project?
 
 Student reflection draft — review and adapt to your own experience before submitting: Building the project demonstrated how a Flask JSON API connects browser `fetch()` calls to MongoDB, how to keep account-owned resources separate, and why imported data needs normalization and validation. The notification workflow showed the importance of baselines and stable event IDs: repeatedly processing the same snapshot must not repeatedly alert the user. AI-generated changes still needed code review and tests against database and browser behavior.
@@ -84,6 +92,8 @@ Student reflection draft — review and adapt to your own experience before subm
 Feed values are inconsistent, so the app normalizes imported fields and groups safe spacing/hyphen variants of vehicle names while avoiding unrestricted fuzzy merges. Natural-language requests can be ambiguous, so a deterministic parser presents a reviewable draft and flags unsupported restrictions. Failed imports must not erase the searchable inventory, so refreshes stage and validate a replacement before atomically publishing. Alerts need account isolation and retry safety, so resources are owner-scoped and notifications use durable baselines, unique IDs, and queued delivery. Private feed credentials must stay out of a public project, so the live key is stored encrypted server-side with its encryption secret outside Git; the public demo uses fixtures instead.
 
 ## Individual vehicle watchlist
+
+![A watch captures a baseline, the worker compares snapshots, and a matching change appears in the alert inbox](docs/readme/watch-alerts.svg)
 
 Use **Watch** on any search card (grid or list) or a vehicle detail page. Guests can create temporary watches and saved searches. A notice offers immediate account creation; signing up or signing in transfers their selections into the account. Guest cookies last for the browser session, though browser session-restore settings may retain them. Temporary database records have an expiration for cleanup; only accounts receive notifications. **Watchlist** in the main menu lists all watched vehicles, including last-known details for lots that have left the inventory.
 

@@ -26,3 +26,27 @@ class ActivityTests(unittest.TestCase):
         data=admin.get('/api/admin/users/'+uid+'/activity').get_json();self.assertEqual(data['metrics']['visits'],1);self.assertEqual(len(data['visits']),1);self.assertNotIn('csrf',str(data));self.assertNotIn('password',str(data));self.assertNotIn('usage_visit',str(data))
         self.assertEqual(admin.get('/api/admin/users/'+uid+'/activity?days=8').status_code,400)
         self.assertEqual(admin.get('/api/admin/users?email=trackuser').get_json()['items'][0]['metrics']['visits'],1)
+
+    def test_activity_tab_reports_verified_address_and_visit_length(self):
+        from unittest.mock import patch
+
+        user, uid = self.user('visits@example.test')
+        admin, _ = self.user('visitadmin@example.test', admin=True)
+        initialize(self.db)
+        headers = {'X-Lot-Client-IP': '203.0.113.30', 'X-Lot-Gateway-Key': 'wrong'}
+        with patch.dict('os.environ', {'LOT_GATEWAY_KEY': 'test-gateway-key'}):
+            self.assertEqual(user.post('/api/activity/heartbeat', json={'active_seconds': 0}, headers=headers).status_code, 204)
+            visit = self.db.user_visits.find_one({'owner': uid})
+            self.assertEqual(self.db.user_visit_ips.find_one({'_id': visit['_id']})['ip_source'], 'Direct peer')
+            self.db.sessions.update_one({'uid': uid}, {'$set': {'usage_at': now()-timedelta(seconds=30)}})
+            headers['X-Lot-Gateway-Key'] = 'test-gateway-key'
+            self.assertEqual(user.post('/api/activity/heartbeat', json={'active_seconds': 20}, headers=headers).status_code, 204)
+
+        self.assertEqual(user.get('/api/admin/activity').status_code, 403)
+        data = admin.get('/api/admin/activity?email=visits%40example.test').get_json()
+        self.assertEqual(len(data['visits']), 1)
+        row = data['visits'][0]
+        self.assertEqual((row['email'], row['ip'], row['ip_source'], row['active_seconds']),
+                         ('visits@example.test', '203.0.113.30', 'Gateway', 20))
+        self.assertTrue(row['recent'])
+        self.assertNotIn('_id', row)

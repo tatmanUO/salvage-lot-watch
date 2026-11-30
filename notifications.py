@@ -1,4 +1,4 @@
-"""Account-only watches, durable baselines, unique deliveries, fixed-host ntfy."""
+"""Account-only watches, durable baselines, unique deliveries, fixed-host phone push."""
 from datetime import timedelta
 import hashlib
 import json
@@ -11,6 +11,7 @@ from pymongo.errors import DuplicateKeyError
 from accounts import now, owner, require_user, preference_values
 from geo import iter_matches, LocationError
 from refresh_service import cipher, mutex
+import pushover
 
 PUSH_MESSAGE='New match on Salvage Lot Watch. Open the app to view it.'
 SITE_PUSH_MESSAGE='Site update on Salvage Lot Watch. Open the app to view it.'
@@ -21,8 +22,11 @@ def preferences(db,uid):
 
 def public_preferences(db,uid):
     value=preferences(db,uid)
-    topic=cipher().decrypt(value['topic_cipher'].encode()).decode() if value.get('push_enabled') and value.get('topic_cipher') else None
-    return {'in_app':value.get('in_app',True),'push_enabled':value.get('push_enabled',False),'topic':topic}
+    provider=value.get('push_provider','ntfy')
+    topic=cipher().decrypt(value['topic_cipher'].encode()).decode() if provider=='ntfy' and value.get('push_enabled') and value.get('topic_cipher') else None
+    return {'in_app':value.get('in_app',True),'push_enabled':value.get('push_enabled',False),'topic':topic,
+            'push_provider':provider,'pushover_user_saved':bool(value.get('pushover_user_cipher')),
+            'pushover_token_saved':bool(value.get('pushover_token_cipher'))}
 
 def rotate(db,uid):
     topic='slw-'+secrets.token_urlsafe(36)
@@ -130,12 +134,22 @@ def dispatch(db,saved,sender=send_ntfy):
         if not active or not search or not site_allowed or not prefs.get('push_enabled') or job['topic_version']!=prefs.get('topic_version'):
             db.deliveries.update_one({'_id':job['_id'],'token':token},{'$set':{'status':'cancelled'},'$unset':{'token':''}});continue
         try:
-            topic=cipher().decrypt(prefs['topic_cipher'].encode()).decode()
-            if job['kind'] in ('daily_auction','auction_reminder'):sender(topic,job['message'])
-            elif job['kind']=='site' and sender is send_ntfy:sender(topic,SITE_PUSH_MESSAGE)
-            elif job['kind']=='lot_watch' and sender is send_ntfy:sender(topic,'A watched vehicle changed. Open Salvage Lot Watch to view it.')
-            else:sender(topic)
-            update={'status':'sent','sent_at':now(),'error_code':None}
+            if prefs.get('push_provider')=='pushover':
+                user=cipher().decrypt(prefs['pushover_user_cipher'].encode()).decode()
+                app_token=cipher().decrypt(prefs['pushover_token_cipher'].encode()).decode()
+                message=job.get('message') or {
+                    'site':SITE_PUSH_MESSAGE,
+                    'lot_watch':'A watched vehicle changed. Open Salvage Lot Watch to view it.',
+                    'test':'This is a test notification from Salvage Lot Watch.',
+                }.get(job['kind'],PUSH_MESSAGE)
+                pushover.send(app_token,user,'Salvage Lot Watch',message)
+            else:
+                topic=cipher().decrypt(prefs['topic_cipher'].encode()).decode()
+                if job['kind'] in ('daily_auction','auction_reminder'):sender(topic,job['message'])
+                elif job['kind']=='site' and sender is send_ntfy:sender(topic,SITE_PUSH_MESSAGE)
+                elif job['kind']=='lot_watch' and sender is send_ntfy:sender(topic,'A watched vehicle changed. Open Salvage Lot Watch to view it.')
+                else:sender(topic)
+            update={'status':'sent','sent_at':now(),'error_code':None,'provider':prefs.get('push_provider','ntfy')}
         except Exception as exc:
             update={'status':'failed','error_code':type(exc).__name__,'retry_at':now()+timedelta(minutes=min(30,5**(job['attempts']-1)))}
         db.deliveries.update_one({'_id':job['_id'],'token':token},{'$set':update,'$unset':{'token':''}})
@@ -182,16 +196,44 @@ def register(app,db_getter,lots_getter,saved_getter):
         body=request.get_json(silent=True)
         if not isinstance(body,dict) or not body or set(body)-{'in_app','push_enabled'} or any(type(v) is not bool for v in body.values()):return jsonify(error='Provide boolean notification switches'),400
         db=db_getter();uid=g.user['_id']
-        if body.get('push_enabled') and not preferences(db,uid).get('topic_cipher'):rotate(db,uid)
+        prefs=preferences(db,uid)
+        if body.get('push_enabled') and prefs.get('push_provider','ntfy')=='ntfy' and not prefs.get('topic_cipher'):rotate(db,uid)
         db.notifications.update_one({'_id':uid},{'$set':body},upsert=True)
         if body.get('push_enabled') is False:db.deliveries.update_many({'owner':uid,'status':{'$in':['queued','failed']}},{'$set':{'status':'cancelled'}})
+        return jsonify(notifications=public_preferences(db,uid))
+
+    @app.put('/api/settings/notifications/provider')
+    @require_user()
+    def change_provider():
+        body=request.get_json(silent=True)
+        if not isinstance(body,dict) or set(body)-{'provider','user','token'} or body.get('provider') not in ('ntfy','pushover'):
+            return jsonify(error='Choose ntfy or Pushover.'),400
+        db=db_getter();uid=g.user['_id'];prefs=preferences(db,uid)
+        provider=body['provider']
+        fields={}
+        if provider=='pushover':
+            for field in ('user','token'):
+                supplied=body.get(field,'')
+                key=f'pushover_{field}_cipher'
+                if supplied:
+                    if not pushover.valid_key(supplied):
+                        return jsonify(error='Pushover keys must be 30 letters or digits.'),400
+                    fields[key]=cipher().encrypt(supplied.encode()).decode()
+                elif not prefs.get(key):
+                    return jsonify(error='Enter both a Pushover user key and an application API token.'),400
+        elif not prefs.get('topic_cipher'):
+            fields['topic_cipher']=cipher().encrypt(('slw-'+secrets.token_urlsafe(36)).encode()).decode()
+        db.notifications.update_one({'_id':uid},{
+            '$set':{**fields,'push_provider':provider,'push_enabled':True},'$inc':{'topic_version':1}
+        },upsert=True)
         return jsonify(notifications=public_preferences(db,uid))
 
     @app.post('/api/settings/notifications/rotate')
     @require_user()
     def rotate_topic():
         db=db_getter();uid=g.user['_id']
-        if not preferences(db,uid).get('push_enabled'):return jsonify(error='Enable push before rotating the topic'),400
+        prefs=preferences(db,uid)
+        if not prefs.get('push_enabled') or prefs.get('push_provider','ntfy')!='ntfy':return jsonify(error='Enable ntfy before rotating the topic'),400
         rotate(db,uid);return jsonify(notifications=public_preferences(db,uid))
 
     @app.post('/api/settings/notifications/test')
@@ -352,7 +394,7 @@ def register(app,db_getter,lots_getter,saved_getter):
             {'$unionWith':{'coll':'deliveries','pipeline':[
                 {'$match':{'owner':uid,'kind':'match'}},
                 {'$project':{'_id':0,'search_id':1,'search_name':1,'lot_id':1,'reason':1,'time':'$created_at','sent_at':1,
-                             'method':{'$literal':'ntfy push'},'status':1,'attempts':1}}]}},
+                             'method':{'$cond':[{'$eq':['$provider','pushover']},'Pushover','ntfy push']},'status':1,'attempts':1}}]}},
             {'$sort':{'time':-1,'search_id':1,'lot_id':1,'method':1}},
             {'$facet':{'items':selected_match+[{'$skip':(page-1)*30},{'$limit':30}], 'count':selected_match+[{'$count':'total'}],
                        'searches':[{'$group':{'_id':'$search_id','name':{'$max':'$search_name'}}}]}}]

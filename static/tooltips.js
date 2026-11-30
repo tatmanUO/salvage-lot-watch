@@ -57,7 +57,7 @@
  'search-description':'Describe supported vehicle, location, price and condition criteria. Press Enter or Build search to create an editable draft; Shift+Enter adds a line break. The draft does not run until you choose Search. Unresolved restrictions require a decision.',
  'reverse-sort':help.reverse,'ntfy-topic':'Your account’s random ntfy topic. Anonymous topics are public: anyone who knows it can read or publish to it. Do not share it.',
  'in-app-enabled':'Enable private in-app alerts for new matches in your alert-enabled saved searches.',
- 'push-enabled':'Opt into generic ntfy phone pushes. Enable push for individual saved searches separately; vehicle and account details remain inside this app.'
+ 'push-enabled':'Opt into phone pushes using your selected provider. Enable push for individual saved searches separately; vehicle and account details remain inside this app.'
  };
  const tooltip=document.createElement('div');tooltip.id='field-help-tooltip';tooltip.className='field-help-tooltip';tooltip.role='tooltip';tooltip.hidden=true;document.body.append(tooltip);
  let timer,target,oldDescription;

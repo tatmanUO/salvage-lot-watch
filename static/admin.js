@@ -54,7 +54,7 @@ $('#create-user-form').addEventListener('submit',async event=>{
  catch(e){$('#create-user-status').textContent=e.message;}finally{button.disabled=false;}
 });
 async function settings(){try{const data=await Site.api('/api/admin/settings');const form=$('#refresh-settings');for(const [key,value] of Object.entries(data.refresh)){const field=form.elements.namedItem(key);if(field.type==='checkbox')field.checked=value;else{field.value=value;field.min=data.minimum_interval;field.max=10080;}}$('#random-range').hidden=!form.elements.randomize.checked;$('#feed-rate').textContent=`Minimum ${data.minimum_interval} minutes between attempts, including manual refreshes. Confirm your feed agreement before changing the deployment minimum.`;$('#key-status').textContent=data.key_configured?'Key configured · ••••••••':'No key configured';}catch(e){message(e);}}
-for(const name of ['overview','users','settings','performance'])$('#tab-'+name).addEventListener('click',()=>{for(const other of ['overview','users','settings','performance']){$('#'+other).hidden=other!==name;$('#tab-'+other).setAttribute('aria-selected',String(other===name));}({overview,users,settings,performance:()=>window.AdminPerformance.load()}[name])();});
+for(const name of ['overview','users','activity','settings','performance'])$('#tab-'+name).addEventListener('click',()=>{for(const other of ['overview','users','activity','settings','performance']){$('#'+other).hidden=other!==name;$('#tab-'+other).setAttribute('aria-selected',String(other===name));}({overview,users,activity:()=>loadVisits(1),settings,performance:()=>window.AdminPerformance.load()}[name])();});
 $('#metric-range').addEventListener('submit',e=>{e.preventDefault();overview();});
 $('#refresh-settings').elements.randomize.addEventListener('change',()=>{$('#random-range').hidden=!$('#refresh-settings').elements.randomize.checked;});
 $('#refresh-settings').addEventListener('submit',async e=>{e.preventDefault();const form=e.target;const data={enabled:form.elements.enabled.checked,randomize:form.elements.randomize.checked};for(const key of ['interval_minutes','minimum_minutes','maximum_minutes'])data[key]=Number(form.elements[key].value);try{await Site.api('/api/admin/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});$('#admin-message').textContent='Refresh settings saved.';}catch(error){message(error);}});
@@ -128,3 +128,35 @@ async function loadUserActivity(){if(!activityUser)return;const version=++activi
 $('#close-user-activity').addEventListener('click',()=>$('#user-activity-dialog').close());$('#user-activity-dialog').addEventListener('close',()=>{activityUser=null;activityVersion++;});$('#user-activity-period').addEventListener('change',loadUserActivity);
 
 $('#user-activity-refresh').addEventListener('click',loadUserActivity);
+
+let visitPage=1, visitVersion=0;
+async function loadVisits(page) {
+ const version=++visitVersion, status=$('#visit-status'), rows=$('#visit-rows');
+ const previous=$('#visit-previous'), next=$('#visit-next');
+ previous.disabled=next.disabled=true;
+ rows.replaceChildren();
+ status.textContent='Loading visits…';
+ const params=new URLSearchParams(new FormData($('#visit-filters')));
+ params.set('page',page);
+ try {
+  const data=await Site.api('/api/admin/activity?'+params);
+  if(version!==visitVersion)return;
+  visitPage=data.page;
+  for(const visit of data.visits) {
+   const tr=el('tr','');
+   const address=visit.ip?visit.ip+' · '+visit.ip_source:'—';
+   for(const value of [visit.email||'—',address,date(visit.started_at),date(visit.last_active_at),
+     activityDuration(visit.elapsed_seconds),activityDuration(visit.active_seconds),visit.recent?'Recent activity':'Idle'])
+    tr.append(el('td',value));
+   rows.append(tr);
+  }
+  status.textContent=data.visits.length?'Page '+visitPage:'No visits match these filters.';
+  previous.disabled=visitPage<=1;
+  next.disabled=!data.has_next;
+ } catch(error) {
+  if(version===visitVersion){status.textContent=error.message;previous.disabled=visitPage<=1;}
+ }
+}
+$('#visit-filters').addEventListener('submit',event=>{event.preventDefault();loadVisits(1);});
+$('#visit-previous').addEventListener('click',()=>loadVisits(visitPage-1));
+$('#visit-next').addEventListener('click',()=>loadVisits(visitPage+1));

@@ -36,7 +36,7 @@ async function loadSearches(){
    const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=!!item.alerts.enabled;enabled.disabled=!user;
    const label=node('label','','check-label');label.append(enabled,node('span','Search alerts on'));
    const push=document.createElement('input');push.type='checkbox';push.checked=!!item.alerts.push;push.disabled=!user;
-   const pushLabel=node('label','','check-label');pushLabel.append(push,node('span','Phone push (ntfy)'));
+   const pushLabel=node('label','','check-label');pushLabel.append(push,node('span','Phone push'));
    async function update(){enabled.disabled=push.disabled=true;$('#saved-status').textContent='Saving alert settings…';
     try{await Site.api(`/api/saved-searches/${item.id}/alerts`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:enabled.checked,push:push.checked})});$('#saved-status').textContent=`Updated ${item.name}`;}
     catch(e){enabled.checked=!!item.alerts.enabled;push.checked=!!item.alerts.push;$('#saved-status').textContent=e.message;}

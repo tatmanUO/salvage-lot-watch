@@ -103,7 +103,7 @@ def register(app,db_getter,lots_getter,saved_getter):
             saved=saved_getter();search_ids=[x['_id'] for x in saved.find({'owner':user_id},{'_id':1})]
             db.watch_matches.delete_many({'search_id':{'$in':search_ids}})
             saved.delete_many({'owner':user_id})
-            for name in ('lot_watches','alerts','alert_popup_batches','deliveries','daily_auction_runs','user_visits','user_activity_days','performance_user_minutes','vehicle_notes','auction_reminder_events','auction_reminder_batches'):db[name].delete_many({'owner':user_id})
+            for name in ('lot_watches','alerts','alert_popup_batches','deliveries','daily_auction_runs','user_visits','user_visit_ips','user_activity_days','performance_user_minutes','vehicle_notes','auction_reminder_events','auction_reminder_batches'):db[name].delete_many({'owner':user_id})
             db.notifications.delete_one({'_id':user_id})
             db.daily_auction_settings.delete_one({'_id':user_id})
             db.users.delete_one({'_id':user_id})

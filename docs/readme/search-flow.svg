@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 257" width="840" height="257" role="img" aria-labelledby="title desc">
+<title id="title">From a description to a shortlist</title>
+<desc id="desc">Describe a vehicle: “Toyota Camry in Oregon” Or choose filters by hand. Review the draft: Make: Toyota · Model: Camry State: Oregon · edit as needed. Browse results: Open a lot in grid or list view Watch it or save the search. The page shows loading, validation, and error feedback while requests run.</desc>
+<rect width="840" height="257" rx="20" fill="#f1f5f9"/>
+<rect x="1" y="1" width="838" height="255" rx="19" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7Z" fill="#64748b"/></marker></defs>
+<g font-family="Segoe UI, Arial, sans-serif">
+<rect x="28" y="29" width="5" height="27" rx="2.5" fill="#1d4ed8"/>
+<text x="46" y="51" font-size="27" font-weight="700" fill="#0f172a">From a description to a shortlist</text>
+<rect x="28" y="78" width="244" height="91" rx="12" fill="white" stroke="#cbd5e1"/>
+<text x="42" y="106" font-size="18" font-weight="700" fill="#1d4ed8">Describe a vehicle</text>
+<text x="42" y="130" font-size="15" fill="#334155">“Toyota Camry in Oregon”</text>
+<text x="42" y="150" font-size="15" fill="#334155">Or choose filters by hand</text>
+<path d="M277 123h17" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="298" y="78" width="244" height="91" rx="12" fill="white" stroke="#cbd5e1"/>
+<text x="312" y="106" font-size="18" font-weight="700" fill="#1d4ed8">Review the draft</text>
+<text x="312" y="130" font-size="15" fill="#334155">Make: Toyota · Model: Camry</text>
+<text x="312" y="150" font-size="15" fill="#334155">State: Oregon · edit as needed</text>
+<path d="M547 123h17" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="568" y="78" width="244" height="91" rx="12" fill="white" stroke="#cbd5e1"/>
+<text x="582" y="106" font-size="18" font-weight="700" fill="#1d4ed8">Browse results</text>
+<text x="582" y="130" font-size="15" fill="#334155">Open a lot in grid or list view</text>
+<text x="582" y="150" font-size="15" fill="#334155">Watch it or save the search</text>
+<text x="28" y="232" font-size="15" font-weight="600" fill="#334155">The page shows loading, validation, and error feedback while requests run.</text>
+</g>
+</svg>

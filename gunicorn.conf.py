@@ -13,6 +13,12 @@ max_requests_jitter=500
 worker_tmp_dir='/dev/shm'
 
 def post_worker_init(worker):
+    try:
+        from app import accounts_db
+        from user_activity import initialize
+        initialize(accounts_db)
+    except Exception as exc:
+        worker.log.warning('Activity index setup deferred: %s', type(exc).__name__)
     if os.getenv('PREWARM_CACHE','true').lower()!='true':return
     try:
         import app as application

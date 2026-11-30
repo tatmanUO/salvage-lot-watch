@@ -12,7 +12,8 @@ import accounts as auth
 from geo import LocationError, search_results
 from photos import gallery
 from lot_archive import collection_for,find_lot
-app.config.update(MAX_CONTENT_LENGTH=65536, SECRET_KEY=os.getenv('SESSION_SECRET'))
+app.config.update(MAX_CONTENT_LENGTH=65536, SECRET_KEY=os.getenv('SESSION_SECRET'),
+                  PUBLIC_ORIGIN=os.getenv('PUBLIC_ORIGIN', '').rstrip('/'))
 
 from performance_monitor import register as register_performance
 register_performance(app,lambda:accounts_db)
@@ -25,7 +26,11 @@ def load_identity():
         if not secrets.compare_digest(token, g.site_session['csrf']):
             return jsonify(error='Your session changed. Reload the page and try again.'),403
         origin=request.headers.get('Origin')
-        if origin and origin.rstrip('/') != request.host_url.rstrip('/'):
+        public_origin = app.config.get('PUBLIC_ORIGIN')
+        same_origin = origin == request.host_url.rstrip('/')
+        # The gateway terminates HTTPS and preserves the original Host.
+        public_same_origin = origin == public_origin and public_origin == f'https://{request.host}'
+        if origin and not (same_origin or public_same_origin):
             return jsonify(error='Cross-origin changes are not allowed.'),403
 
 @app.after_request
