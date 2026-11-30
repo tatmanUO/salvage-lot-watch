@@ -6,6 +6,30 @@
 
 Salvage Lot Watch helps users search auction vehicles, save searches, and monitor individual vehicles for status and Buy It Now changes.
 
+## Quick start
+
+You’ll need Docker with the Compose plugin and Python 3. The demo uses sample auction data and runs without a Copart account or API key.
+
+From the repository root, start the demo and load the sample inventory.
+
+```sh
+python3 scripts/init_env.py
+docker compose -p slw-demo -f compose.demo.yaml up --build --wait
+docker compose -p slw-demo -f compose.demo.yaml exec -T web python importer.py data/sample.csv
+```
+
+1. Open [http://localhost:8001](http://localhost:8001).
+2. Expand **Describe what you’re looking for**, enter **Toyota Camry in Oregon**, and review and apply the suggested filters.
+3. Open a result and select **Watch**, or select **Save search** on the results page. You can try both as a guest. Create an account to keep them across sessions.
+
+Stop the demo and keep its MongoDB data with:
+
+```sh
+docker compose -p slw-demo -f compose.demo.yaml down
+```
+
+The demo has its own MongoDB volume and uses port 8001. MongoDB uses port 27017 inside the Compose network. The setup script creates local secrets in the Git-ignored `.env` file. The sample inventory omits vehicle photos. See the [private deployment instructions](#private-live-deployment-reference) for live inventory and photos.
+
 ## How the app works
 
 ![Demo architecture showing Docker Compose, vanilla JavaScript fetch requests, Flask, MongoDB, fixture import, and the background worker](docs/readme/stack.svg)
@@ -35,27 +59,6 @@ Salvage Lot Watch helps users search auction vehicles, save searches, and monito
 The demo uses separate MongoDB databases for inventory and account data. The app uses lot IDs to find vehicle history and account IDs to keep saved searches, watches, notes, and alerts scoped to their owners.
 
 ![MongoDB collections in copart_demo and copart_demo_accounts, linked by lot ID and account ownership and stored on a persistent Docker volume](docs/readme/database.svg)
-
-## Run the public demo locally
-
-Install Docker with the Compose plugin and Python 3 on the host. From the repository root:
-
-```sh
-python3 scripts/init_env.py
-docker compose -p slw-demo -f compose.demo.yaml up --build -d
-docker compose -p slw-demo -f compose.demo.yaml exec -T web python importer.py data/sample.csv
-docker compose -p slw-demo -f compose.demo.yaml ps
-```
-
-Open **http://localhost:8001**. The public demo deliberately uses port 8001 so it can coexist with the private app on 8000. MongoDB is reachable only on the Docker network at port 27017. The demo has its own database and named volume; importing fixtures here does not replace private live inventory. Try temporary watches and saved searches as a guest, then create an account through the save notice or **Sign in → Create account** to preserve them and enable alerts. Regular accounts can demonstrate the core flow; administrator access is not needed.
-
-`init_env.py` generates random local secrets. Do not copy the placeholder values from `.env.example` into `.env`. A fresh demo starts with scheduled live refresh disabled. Search, accounts, saved searches, watches, and tests work without an external feed. Synthetic rows do not include real vehicle photographs. Live galleries and actual inventory refresh require authorized Copart access and the private configuration described later; an evaluator does not need those to run the app.
-
-To stop without deleting data:
-
-```sh
-docker compose -p slw-demo -f compose.demo.yaml down
-```
 
 ## Run the tests
 
