@@ -6,7 +6,11 @@ Salvage Lot Watch helps users search auction vehicles, save searches, and monito
 
 ## Quick start
 
-You’ll need Docker with the Compose plugin and Python 3. The demo uses sample auction data and runs without a Copart account or API key.
+Try the [hosted live demo](https://tatman.ddns.net:8444/) in your browser.
+
+### Run the local demo
+
+You’ll need Docker with the Compose plugin and Python 3. The local demo uses the bundled sample inventory in `data/sample.csv`. Copart API keys are private and excluded from this repository, so the local demo does not download or refresh live auction inventory.
 
 From the repository root, start the demo and load the sample inventory.
 
@@ -20,7 +24,19 @@ docker compose -p slw-demo -f compose.demo.yaml exec -T web python importer.py d
 2. Expand **Describe what you’re looking for**, enter **Toyota Camry in Oregon**, and review and apply the suggested filters.
 3. Open a result and select **Watch**, or select **Save search** on the results page. You can try both as a guest. Create an account to keep them across sessions.
 
-Stop the demo and keep its MongoDB data with:
+### Run the tests
+
+With the demo stack running, execute the automated suite from the repository root.
+
+```sh
+docker compose -p slw-demo -f compose.demo.yaml exec -T web python -m unittest discover -s tests -v
+```
+
+The suite uses isolated MongoDB test databases and replaces external services with test doubles. It runs without Copart credentials.
+
+### Stop the demo
+
+Stop the containers and keep the local MongoDB data.
 
 ```sh
 docker compose -p slw-demo -f compose.demo.yaml down
@@ -57,16 +73,6 @@ The demo has its own MongoDB volume and uses port 8001. MongoDB uses port 27017 
 The demo uses separate MongoDB databases for inventory and account data. The app uses lot IDs to find vehicle history and account IDs to keep saved searches, watches, notes, and alerts scoped to their owners.
 
 ![MongoDB collections in copart_demo and copart_demo_accounts, linked by lot ID and account ownership and stored on a persistent Docker volume](docs/readme/database.svg)
-
-## Run the tests
-
-With the demo stack running, execute the automated suite against isolated test databases:
-
-```sh
-docker compose -p slw-demo -f compose.demo.yaml exec -T web python -m unittest discover -s tests -v
-```
-
-Tests stub external feed, ZIP, photo, and phone notification calls. They exercise real MongoDB persistence and account isolation.
 
 ## Required questions
 
